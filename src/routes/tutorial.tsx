@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import appCss from '../styles.css?url';
 import { COMMISSION_DIRECT_PERCENT, COMMISSION_LEVELS_TEXT, COMMISSION_NETWORK_PERCENT, DIRECT_EXAMPLE_BRL, MAX_COMMISSION_LEVELS } from '../lib/commission-plan.js';
 import { useState } from 'react';
 import {
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 
 export const Route = createFileRoute('/tutorial')({
+  head: () => ({ links: [{ rel: 'stylesheet', href: appCss }] }),
   component: TutorialPage,
 });
 

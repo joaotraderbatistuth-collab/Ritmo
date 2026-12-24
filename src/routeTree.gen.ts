@@ -15,6 +15,7 @@ import { Route as TermosRouteImport } from './routes/termos'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as AppAntigoRouteImport } from './routes/app-antigo'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -27,6 +28,8 @@ import { Route as ApiTasksRouteImport } from './routes/api.tasks'
 import { Route as ApiSurveyRouteImport } from './routes/api.survey'
 import { Route as ApiStoriesRouteImport } from './routes/api.stories'
 import { Route as ApiShareRouteImport } from './routes/api.share'
+import { Route as ApiSeuRitmoIaRouteImport } from './routes/api.seu-ritmo-ia'
+import { Route as ApiSeuRitmoRouteImport } from './routes/api.seu-ritmo'
 import { Route as ApiPushRouteImport } from './routes/api.push'
 import { Route as ApiProfileRouteImport } from './routes/api.profile'
 import { Route as ApiMilestonesRouteImport } from './routes/api.milestones'
@@ -84,6 +87,11 @@ const LoginRoute = LoginRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppAntigoRoute = AppAntigoRouteImport.update({
+  id: '/app-antigo',
+  path: '/app-antigo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -144,6 +152,16 @@ const ApiStoriesRoute = ApiStoriesRouteImport.update({
 const ApiShareRoute = ApiShareRouteImport.update({
   id: '/api/share',
   path: '/api/share',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSeuRitmoIaRoute = ApiSeuRitmoIaRouteImport.update({
+  id: '/api/seu-ritmo-ia',
+  path: '/api/seu-ritmo-ia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSeuRitmoRoute = ApiSeuRitmoRouteImport.update({
+  id: '/api/seu-ritmo',
+  path: '/api/seu-ritmo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPushRoute = ApiPushRouteImport.update({
@@ -292,6 +310,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/app': typeof AppRoute
+  '/app-antigo': typeof AppAntigoRoute
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -322,6 +341,8 @@ export interface FileRoutesByFullPath {
   '/api/milestones': typeof ApiMilestonesRoute
   '/api/profile': typeof ApiProfileRoute
   '/api/push': typeof ApiPushRoute
+  '/api/seu-ritmo': typeof ApiSeuRitmoRoute
+  '/api/seu-ritmo-ia': typeof ApiSeuRitmoIaRoute
   '/api/share': typeof ApiShareRoute
   '/api/stories': typeof ApiStoriesRoute
   '/api/survey': typeof ApiSurveyRoute
@@ -340,6 +361,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/app': typeof AppRoute
+  '/app-antigo': typeof AppAntigoRoute
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -370,6 +392,8 @@ export interface FileRoutesByTo {
   '/api/milestones': typeof ApiMilestonesRoute
   '/api/profile': typeof ApiProfileRoute
   '/api/push': typeof ApiPushRoute
+  '/api/seu-ritmo': typeof ApiSeuRitmoRoute
+  '/api/seu-ritmo-ia': typeof ApiSeuRitmoIaRoute
   '/api/share': typeof ApiShareRoute
   '/api/stories': typeof ApiStoriesRoute
   '/api/survey': typeof ApiSurveyRoute
@@ -389,6 +413,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/app': typeof AppRoute
+  '/app-antigo': typeof AppAntigoRoute
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -419,6 +444,8 @@ export interface FileRoutesById {
   '/api/milestones': typeof ApiMilestonesRoute
   '/api/profile': typeof ApiProfileRoute
   '/api/push': typeof ApiPushRoute
+  '/api/seu-ritmo': typeof ApiSeuRitmoRoute
+  '/api/seu-ritmo-ia': typeof ApiSeuRitmoIaRoute
   '/api/share': typeof ApiShareRoute
   '/api/stories': typeof ApiStoriesRoute
   '/api/survey': typeof ApiSurveyRoute
@@ -439,6 +466,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/app'
+    | '/app-antigo'
     | '/checkout'
     | '/login'
     | '/privacidade'
@@ -469,6 +497,8 @@ export interface FileRouteTypes {
     | '/api/milestones'
     | '/api/profile'
     | '/api/push'
+    | '/api/seu-ritmo'
+    | '/api/seu-ritmo-ia'
     | '/api/share'
     | '/api/stories'
     | '/api/survey'
@@ -487,6 +517,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/app'
+    | '/app-antigo'
     | '/checkout'
     | '/login'
     | '/privacidade'
@@ -517,6 +548,8 @@ export interface FileRouteTypes {
     | '/api/milestones'
     | '/api/profile'
     | '/api/push'
+    | '/api/seu-ritmo'
+    | '/api/seu-ritmo-ia'
     | '/api/share'
     | '/api/stories'
     | '/api/survey'
@@ -535,6 +568,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/app'
+    | '/app-antigo'
     | '/checkout'
     | '/login'
     | '/privacidade'
@@ -565,6 +599,8 @@ export interface FileRouteTypes {
     | '/api/milestones'
     | '/api/profile'
     | '/api/push'
+    | '/api/seu-ritmo'
+    | '/api/seu-ritmo-ia'
     | '/api/share'
     | '/api/stories'
     | '/api/survey'
@@ -584,6 +620,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   AppRoute: typeof AppRoute
+  AppAntigoRoute: typeof AppAntigoRoute
   CheckoutRoute: typeof CheckoutRoute
   LoginRoute: typeof LoginRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
@@ -614,6 +651,8 @@ export interface RootRouteChildren {
   ApiMilestonesRoute: typeof ApiMilestonesRoute
   ApiProfileRoute: typeof ApiProfileRoute
   ApiPushRoute: typeof ApiPushRoute
+  ApiSeuRitmoRoute: typeof ApiSeuRitmoRoute
+  ApiSeuRitmoIaRoute: typeof ApiSeuRitmoIaRoute
   ApiShareRoute: typeof ApiShareRoute
   ApiStoriesRoute: typeof ApiStoriesRoute
   ApiSurveyRoute: typeof ApiSurveyRoute
@@ -671,6 +710,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app-antigo': {
+      id: '/app-antigo'
+      path: '/app-antigo'
+      fullPath: '/app-antigo'
+      preLoaderRoute: typeof AppAntigoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -755,6 +801,20 @@ declare module '@tanstack/react-router' {
       path: '/api/share'
       fullPath: '/api/share'
       preLoaderRoute: typeof ApiShareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/seu-ritmo-ia': {
+      id: '/api/seu-ritmo-ia'
+      path: '/api/seu-ritmo-ia'
+      fullPath: '/api/seu-ritmo-ia'
+      preLoaderRoute: typeof ApiSeuRitmoIaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/seu-ritmo': {
+      id: '/api/seu-ritmo'
+      path: '/api/seu-ritmo'
+      fullPath: '/api/seu-ritmo'
+      preLoaderRoute: typeof ApiSeuRitmoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/push': {
@@ -960,6 +1020,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AppRoute: AppRoute,
+  AppAntigoRoute: AppAntigoRoute,
   CheckoutRoute: CheckoutRoute,
   LoginRoute: LoginRoute,
   PrivacidadeRoute: PrivacidadeRoute,
@@ -990,6 +1051,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMilestonesRoute: ApiMilestonesRoute,
   ApiProfileRoute: ApiProfileRoute,
   ApiPushRoute: ApiPushRoute,
+  ApiSeuRitmoRoute: ApiSeuRitmoRoute,
+  ApiSeuRitmoIaRoute: ApiSeuRitmoIaRoute,
   ApiShareRoute: ApiShareRoute,
   ApiStoriesRoute: ApiStoriesRoute,
   ApiSurveyRoute: ApiSurveyRoute,

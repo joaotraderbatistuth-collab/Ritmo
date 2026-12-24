@@ -1,5 +1,6 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules", "dist", ".netlify", "docs/seu-ritmo-v217", "tests/seu-ritmo"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",

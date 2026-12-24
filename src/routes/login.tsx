@@ -1,9 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
+import appCss from '../styles.css?url';
 import { useEffect, useState } from 'react';
 import { Flame } from 'lucide-react';
 import { AuthModal } from '../components/AuthModal.js';
 
 export const Route = createFileRoute('/login')({
+  head: () => ({ links: [{ rel: 'stylesheet', href: appCss }] }),
   component: LoginPage,
 });
 

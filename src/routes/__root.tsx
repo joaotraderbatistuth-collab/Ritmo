@@ -3,7 +3,6 @@ import { PushListener } from '../components/PushListener.js'
 import { UpdateWatcher } from '../components/UpdateWatcher.js'
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 
-import appCss from '../styles.css?url'
 
 const siteName = 'Ritmo — Foco, Hábitos & Finanças'
 const siteDescription = 'Plataforma completa de produtividade, ciclos de foco estilo Modo Caverna, acompanhamento de hábitos e gestão financeira pessoal equilibrada.'
@@ -63,7 +62,6 @@ export const Route = createRootRoute({
       },
     ],
     links: [
-      { rel: 'stylesheet', href: appCss },
       { rel: 'manifest', href: '/manifest.webmanifest' },
       { rel: 'icon', href: '/favicon.ico' },
       { rel: 'icon', type: 'image/png', sizes: '512x512', href: '/icon-512.png' },

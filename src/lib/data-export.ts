@@ -92,5 +92,20 @@ export async function exportUserData(userId: number) {
   } catch {
     result.aparelhos_com_notificacao = [];
   }
+  // Seu Ritmo (v217): o estado do aplicativo novo (hábitos, tarefas, finanças, metas, revisão...)
+  try {
+    const rows = await db.select({ data: schema.appStates.data, updatedAt: schema.appStates.updatedAt }).from(schema.appStates).where(eq(schema.appStates.userId, userId)).limit(1);
+    if (rows[0]) {
+      let estado: unknown = null;
+      try {
+        estado = JSON.parse(rows[0].data);
+      } catch {
+        estado = rows[0].data;
+      }
+      result.seu_ritmo = { atualizadoEm: rows[0].updatedAt instanceof Date ? rows[0].updatedAt.toISOString() : rows[0].updatedAt, estado };
+    }
+  } catch {
+    // tabela ainda não criada nesta instalação: segue sem
+  }
   return result;
 }

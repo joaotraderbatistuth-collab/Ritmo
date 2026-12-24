@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import appCss from '../styles.css?url';
 import { LEGAL_INFO } from '../lib/legal-info.js';
 import { LEGAL_VERSION } from '../lib/consent-rules.js';
 import { COMMISSION_DIRECT_PERCENT, COMMISSION_LEVELS_TEXT, COMMISSION_NETWORK_PERCENT, COMMISSION_TOTAL_PERCENT, MAX_COMMISSION_LEVELS } from '../lib/commission-plan.js';
 
 export const Route = createFileRoute('/termos')({
+  head: () => ({ links: [{ rel: 'stylesheet', href: appCss }] }),
   component: TermosPage,
 });
 

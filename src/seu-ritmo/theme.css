@@ -1,0 +1,390 @@
+@import "tailwindcss" source("./");
+@import "tailwindcss-safe-area";
+/* avisos globais do site (nova versão publicada, notificação recebida)
+   também aparecem dentro do app novo */
+@source "../components/UpdateWatcher.tsx";
+@source "../components/PushListener.tsx";
+/* modo minimalista (20/12/2026): arquivos pequenos por
+   assunto em client/src/estilos/, ligados pela classe
+   layout-minimalista na raiz do documento; desligar na
+   Personalização tira a classe e este desenho inteiro sai
+   de cena, voltando o visual colorido de sempre */
+@import "./estilos/minimalista-variaveis.css";
+@import "./estilos/minimalista-superficies.css";
+@import "./estilos/minimalista-menu-e-botoes.css";
+
+@theme {
+  /* Escala única de fontes do aplicativo inteiro, igual em todas
+     as áreas — nenhum tamanho avulso fora daqui e nenhuma área
+     com degrau menor que as outras. 2xs: selo/micro-rótulo ·
+     xs: legenda · sm: apoio · base: texto e botões · lg:
+     destaque de cartão · xl: título de área · 2xl: título de
+     aba · 3xl/4xl: número grande (chama, saldo) · 5xl:
+     celebração. Regra permanente do Maurício: toda área nova ou
+     alterada usa só estes degraus (nada de text-[Npx] nem
+     fontSize avulso) e a mesma fonte, para o tamanho ficar igual
+     em todas as áreas; cabeçalho de seção colorido (matriz,
+     etapas dos Quadros) é text-lg extrabold com apoio text-sm.
+     Papéis padronizados em 20/12/2026 (auditoria de fonte em
+     Juntos, Ferramentas, Praça e no aplicativo inteiro):
+     título de aba/página h1 = text-2xl extrabold · título de
+     parte da aba (Jogos, Desafios) = text-xl extrabold · título
+     de seção h2/h3 = text-lg extrabold, sempre, com apoio
+     text-sm · título de cartão/linha = text-base extrabold ou
+     bold · corpo = text-base · apoio/descrição = text-sm ·
+     legenda = text-xs · selo = text-2xs · rótulo de grupo =
+     text-sm extrabold maiúsculo. Título não muda de tamanho
+     conforme a área: quem foge disso é erro, não estilo. */
+  --text-2xs: 12px;
+  --text-2xs--line-height: 16px;
+  --text-xs: 13px;
+  --text-xs--line-height: 17px;
+  --text-sm: 14px;
+  --text-sm--line-height: 19px;
+  --text-base: 15px;
+  --text-base--line-height: 22px;
+  --text-lg: 17px;
+  --text-lg--line-height: 24px;
+  --text-xl: 19px;
+  --text-xl--line-height: 26px;
+  --text-2xl: 23px;
+  --text-2xl--line-height: 29px;
+  --text-3xl: 27px;
+  --text-3xl--line-height: 33px;
+  --text-4xl: 33px;
+  --text-4xl--line-height: 39px;
+  --text-5xl: 42px;
+  --text-5xl--line-height: 46px;
+  --font-display: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Aparelho bem estreito: a escala inteira desce um degrau, igual
+   em todo o aplicativo, para nada apertar nem quebrar o layout. */
+@media (max-width: 359px) {
+  :root {
+    --text-2xs: 11.5px;
+    --text-2xs--line-height: 15px;
+    --text-xs: 12px;
+    --text-xs--line-height: 16px;
+    --text-sm: 13px;
+    --text-sm--line-height: 18px;
+    --text-base: 14px;
+    --text-base--line-height: 20px;
+    --text-lg: 16px;
+    --text-lg--line-height: 22px;
+    --text-xl: 18px;
+    --text-xl--line-height: 24px;
+    --text-2xl: 21px;
+    --text-2xl--line-height: 27px;
+    --text-3xl: 25px;
+    --text-3xl--line-height: 31px;
+    --text-4xl: 30px;
+    --text-4xl--line-height: 36px;
+    --text-5xl: 38px;
+    --text-5xl--line-height: 42px;
+  }
+}
+
+:root {
+  /* Identidade do Seu Ritmo original: fundo quase preto azulado, verde
+     vivo/teal principal, amarelo/dourado secundário. */
+  color-scheme: dark;
+  --bg: #050a0e;
+  --surface: #0a1511;
+  --surface-2: #14261d;
+  --text: #f2f7f4;
+  /* apoio claro o bastante para ler no celular sem esforço */
+  --dim: #b7ccbe;
+  --border: #2b4a39;
+  --accent: #00dc82;
+  --accent-soft: #06301f;
+  --on-accent: #032117;
+  --green: #2fe08c;
+  --green-soft: #06301f;
+  --gold: #ffc21c;
+  --gold-fill: #ffc21c;
+  --gold-soft: #33270a;
+  --green-fill: #2fe08c;
+  --orange: #ffa02e;
+  --orange-fill: #ffa02e;
+  --orange-soft: #33200a;
+  --pink: #ff7ab6;
+  --pink-soft: #331a27;
+  --blue: #7fb8e8;
+  --blue-soft: #16293d;
+  --purple: #b388ff;
+  --purple-soft: #2a1e42;
+  --cyan: #5ec8d8;
+  --cyan-soft: #0a2e38;
+  --danger: #ff9a8a;
+  --danger-fill: #e88a7a;
+  --overlay-soft: rgba(0, 0, 0, 0.25);
+  /* bases dos cartões coloridos da Hoje: no escuro são os
+     fundos escuros de sempre, byte a byte; no claro viram
+     superfícies claras tingidas, para o texto escuro do modo
+     claro não sumir sobre cartão escuro (auditoria do modo
+     claro, 20/12/2026, à noite) */
+  --card-flame-base: #0a1420;
+  --card-tasks-base: #0d1622;
+  --card-movement-base: #060d0a;
+  /* trilho do interruptor desligado: visível nos dois modos */
+  --switch-off-track: #2b4a39;
+  --focus-ring: #7be8b0;
+  --radius: 24px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+/* Modo claro (20/12/2026): mesma identidade verde/dourada,
+   fundo claro e texto escuro. A escolha mora na
+   Personalização (settings.appearance), grátis nos dois
+   modos; sem escolha salva, abre no escuro de sempre.
+   Cores de dado da pessoa (etiqueta, categoria, etapa)
+   continuam as dela; o que muda é a superfície semântica. */
+.theme-light {
+  color-scheme: light;
+  --bg: #eef6f1;
+  --surface: #ffffff;
+  --surface-2: #e2efe6;
+  --text: #10231a;
+  --dim: #40584a;
+  --border: #b9d2c2;
+  --accent: #007a4d;
+  --accent-soft: #d7f3e3;
+  --on-accent: #ffffff;
+  --green: #007a4d;
+  --green-fill: #2fe08c;
+  --green-soft: #d7f3e3;
+  --gold: #8a5a00;
+  --gold-fill: #ffc21c;
+  --gold-soft: #fff0c2;
+  --orange: #9a4a00;
+  --orange-fill: #ffa02e;
+  --orange-soft: #ffe7c7;
+  --pink: #b4236b;
+  --pink-soft: #ffe0ee;
+  --blue: #175f8a;
+  --blue-soft: #dcefff;
+  --purple: #6542b8;
+  --purple-soft: #e8defc;
+  --cyan: #0b6b7a;
+  --cyan-soft: #d9f4f8;
+  --danger: #b42318;
+  --danger-fill: #e88a7a;
+  --overlay-soft: rgba(16, 35, 26, 0.07);
+  --card-flame-base: #fff6ea;
+  --card-tasks-base: #f4f8ff;
+  --card-movement-base: #ffffff;
+  --switch-off-track: #93b3a1;
+  --focus-ring: #007a4d;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+.theme-light .bottom-menu-layered .bottom-menu-bar {
+  background:
+    radial-gradient(240px 90px at 50% -30%, rgba(255, 194, 28, 0.28), transparent 70%),
+    radial-gradient(300px 110px at 8% 0%, rgba(0, 220, 130, 0.20), transparent 72%),
+    linear-gradient(165deg, #ffffff 0%, #e7f3eb 52%, #eef6f1 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -14px 28px rgba(16, 35, 26, 0.08),
+    0 18px 40px rgba(16, 35, 26, 0.18);
+}
+.theme-light .bottom-menu-layered .bottom-menu-plus {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -9px 18px rgba(160, 70, 0, 0.42),
+    0 0 0 5px #eef6f1,
+    0 0 0 6.5px rgba(16, 35, 26, 0.14),
+    0 16px 32px rgba(255, 150, 20, 0.42),
+    0 5px 0 rgba(120, 50, 0, 0.45);
+}
+
+/* Foco de teclado visível em toda ação (auditoria de
+   acessibilidade, 20/12/2026): anel claro nos dois modos,
+   sem depender só de cor de fundo. */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+  /* texto sem classe própria herda o degrau base da escala,
+     igual ao resto — nada fica no 16px padrão do navegador */
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+/* Campo de digitar nunca abaixo de 16px: abaixo disso o iPhone
+   dá zoom sozinho ao tocar no campo. Com "Texto maior" ligado,
+   acompanha a escala. O campo de valor das Finanças (text-xl)
+   continua grande de propósito. */
+input:not([type="checkbox"], [type="radio"], .text-xl),
+textarea,
+select {
+  font-size: max(16px, var(--text-base));
+}
+
+@layer base {
+  /* alvo de toque padrão de 44px em toda ação, primária ou secundária */
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.75rem;
+  }
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes flame-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(70vh) rotate(560deg); opacity: 0; }
+}
+@keyframes rise-in {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+/* brilho da aberturinha do Painel interativo: os halos de cor
+   derivam devagar, para a abertura parecer viva e fluir para
+   os widgets logo abaixo (20/12/2026) */
+@keyframes panel-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(26px, 12px) scale(1.15); }
+}
+.anim-pop { animation: pop-in 0.45s ease both; }
+.anim-flame { animation: flame-pulse 1.6s ease-in-out infinite; }
+.anim-rise { animation: rise-in 0.35s ease both; }
+.anim-panel-drift { animation: panel-drift 9s ease-in-out infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-pop, .anim-flame, .anim-rise, .anim-panel-drift, .animate-ping, .animate-bounce { animation: none; }
+}
+
+/* Minha Vida em Quadrinhos: a semana atual respira, para o olho
+   achar o "você está aqui" na grade (como no quadro original) */
+@keyframes week-pulse {
+  0%, 100% { box-shadow: 0 0 0 1.5px var(--text); opacity: 1; }
+  50% { box-shadow: 0 0 0 3px var(--text); opacity: 0.55; }
+}
+.week-current { animation: week-pulse 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .week-current { animation: none; box-shadow: 0 0 0 1.5px var(--text); }
+}
+
+/* Botão principal no padrão do "Já fiz" do app original: verde vivo
+   degradê para teal, texto escuro e brilho verde suave. */
+.btn-primary {
+  background: linear-gradient(92deg, #00e676 0%, #00dc82 45%, #00c9a7 100%);
+  color: var(--on-accent);
+  box-shadow: 0 10px 30px rgba(0, 220, 140, 0.32);
+}
+/* modo claro colorido (auditoria de 20/12/2026, à noite): o
+   degradê verde vivo continua, mas o texto do botão principal
+   e do quadradinho da marca volta a ser o escuro de sempre —
+   branco sobre verde vivo não lia. No minimalista claro o
+   botão já é verde escuro sólido com texto branco, e fica
+   como está; o modo escuro não muda em nada */
+html.theme-light:not(.layout-minimalista) .btn-primary,
+html.theme-light:not(.layout-minimalista) .logo-tile {
+  color: #032117;
+}
+.logo-tile {
+  background: linear-gradient(135deg, #00c9a7 0%, #00dc82 55%, #b8e62e 130%);
+  color: #ffffff;
+}
+
+/* Configurações → Texto maior: a escala inteira sobe um degrau,
+   para ler sem esforço, sem quebrar o layout */
+.type-large {
+  --text-2xs: 12.5px;
+  --text-2xs--line-height: 17px;
+  --text-xs: 14px;
+  --text-xs--line-height: 19px;
+  --text-sm: 15.5px;
+  --text-sm--line-height: 21px;
+  --text-base: 17px;
+  --text-base--line-height: 24px;
+  --text-lg: 19px;
+  --text-lg--line-height: 27px;
+  --text-xl: 21px;
+  --text-xl--line-height: 29px;
+  --text-2xl: 25px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 42px;
+  --text-5xl: 46px;
+  --text-5xl--line-height: 50px;
+}
+
+/* Menu inferior atual, reto e sofisticado (20/12/2026):
+   barra reta em vidro degradê com brilho de cima, "+" na
+   mesma linha no meio sem sobressair (degradê dele mantido,
+   efeito 3D no botãozinho) e aba ativa em verde sem
+   levantar. Única opção: a volta ao menu anterior saiu da
+   Personalização em 20/12/2026, à noite. */
+.bottom-menu-layered .bottom-menu-bar {
+  background:
+    radial-gradient(240px 90px at 50% -30%, rgba(255, 194, 28, 0.16), transparent 70%),
+    radial-gradient(300px 110px at 8% 0%, rgba(0, 220, 130, 0.14), transparent 72%),
+    linear-gradient(165deg, #142a1e 0%, #07130e 52%, #0a1a24 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -14px 28px rgba(0, 0, 0, 0.38),
+    0 18px 40px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px);
+}
+.bottom-menu-layered .bottom-menu-tab-icon {
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+.bottom-menu-layered .bottom-menu-tab:active .bottom-menu-tab-icon {
+  transform: scale(0.94);
+}
+.bottom-menu-layered .bottom-menu-plus {
+  /* moldurinha na cor da base por trás do "+": recorta o botão
+     da barra e dá a impressão de ele estar levantado, no meio */
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -9px 18px rgba(160, 70, 0, 0.42),
+    0 0 0 5px #07130e,
+    0 0 0 6.5px rgba(255, 255, 255, 0.16),
+    0 16px 32px rgba(255, 150, 20, 0.5),
+    0 5px 0 rgba(120, 50, 0, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.bottom-menu-layered .bottom-menu-plus:active {
+  transform: translateY(2px) scale(0.96);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -4px 10px rgba(160, 70, 0, 0.4),
+    0 0 0 5px #07130e,
+    0 0 0 6.5px rgba(255, 255, 255, 0.16),
+    0 5px 14px rgba(255, 150, 20, 0.35),
+    0 1px 0 rgba(120, 50, 0, 0.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-menu-layered .bottom-menu-tab-icon,
+  .bottom-menu-layered .bottom-menu-plus {
+    transition: none;
+  }
+}
+
+/* aviso de nova versão do site acima do menu inferior do app */
+.ritmo-above-nav-high { bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); }

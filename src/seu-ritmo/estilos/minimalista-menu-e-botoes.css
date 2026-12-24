@@ -1,0 +1,43 @@
+/* Modo minimalista — menu inferior e botões, fiel à prévia
+   aprovada (20/12/2026, refeito à noite). O menu continua
+   no mesmo lugar, com as mesmas abas na mesma ordem e o
+   "+" no meio: barra no fundo da página com bordinha em
+   cima, aba ativa só com borda e ícone na cor, e o "+"
+   transparente com borda e sinal na cor — como o botão da
+   prévia. Nada de preenchimento grande. */
+
+html.layout-minimalista .bottom-menu-layered .bottom-menu-bar {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  backdrop-filter: none;
+}
+
+html.layout-minimalista .bottom-menu-layered .bottom-menu-plus {
+  background: transparent !important;
+  border: 1.5px solid var(--accent);
+  color: var(--accent) !important;
+  box-shadow: none !important;
+}
+html.layout-minimalista .bottom-menu-layered .bottom-menu-plus:active {
+  transform: none;
+  box-shadow: none !important;
+}
+
+/* aba ativa sem preenchimento: ícone sem caixinha, só a
+   borda e a cor; as outras, ícone apagado sem caixa */
+html.layout-minimalista .bottom-menu-layered .bottom-menu-tab-icon {
+  background: transparent !important;
+  transition: none;
+}
+html.layout-minimalista .bottom-menu-layered .bottom-menu-tab:active .bottom-menu-tab-icon {
+  transform: none;
+}
+
+/* bem clean, como aplicativo de produtividade atual
+   (referência aprovada, 20/12/2026, à noite): aba sem
+   círculo em volta do ícone — ativa é ícone e nome na cor
+   com o pontinho embaixo, as outras apagadas; o "+" mantém
+   a borda na cor, por ser a ação principal */
+html.layout-minimalista .bottom-menu-layered .bottom-menu-tab-icon {
+  border-color: transparent !important;
+}

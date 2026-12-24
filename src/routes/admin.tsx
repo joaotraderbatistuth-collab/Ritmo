@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import appCss from '../styles.css?url';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Flame, Users, CreditCard, Ticket, Wallet, LayoutDashboard, Search, X, AlertCircle, CheckCircle2,
@@ -15,6 +16,7 @@ import { PERMISSIONS, PERMISSION_TEMPLATES } from '../lib/admin-permissions.js';
 import { payoutCycle, payoutDatesText, shortDateBR } from '../lib/payout-schedule.js';
 
 export const Route = createFileRoute('/admin')({
+  head: () => ({ links: [{ rel: 'stylesheet', href: appCss }] }),
   component: AdminPage,
 });
 

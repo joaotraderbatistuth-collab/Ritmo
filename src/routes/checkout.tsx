@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import appCss from '../styles.css?url';
 import { COMMISSION_DIRECT_PERCENT, COMMISSION_NETWORK_PERCENT, DIRECT_EXAMPLE_BRL } from '../lib/commission-plan.js';
 import { useState, useEffect } from 'react';
 import {
@@ -19,6 +20,7 @@ import {
 import { PaymentItem } from '../lib/types.js';
 
 export const Route = createFileRoute('/checkout')({
+  head: () => ({ links: [{ rel: 'stylesheet', href: appCss }] }),
   component: CheckoutPage,
 });
 

@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import appCss from '../styles.css?url';
 import { LEGAL_INFO } from '../lib/legal-info.js';
 import { LEGAL_VERSION } from '../lib/consent-rules.js';
 
 export const Route = createFileRoute('/privacidade')({
+  head: () => ({ links: [{ rel: 'stylesheet', href: appCss }] }),
   component: PrivacidadePage,
 });
 

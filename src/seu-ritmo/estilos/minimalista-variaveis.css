@@ -1,0 +1,96 @@
+/* Modo minimalista — variáveis, fiel à prévia aprovada
+   (20/12/2026, refeito à noite: ativar estava "mudando
+   muito pouca coisa" e nada parecido com a prévia).
+   Na prévia as cores são as vivas de sempre — verde, dourado,
+   laranja da matriz de Eisenhower — e o que muda é o
+   desenho: fundo da página, cartão transparente só com a
+   borda na cor, ícone sem caixinha. Por isso aqui a paleta
+   volta a ser a viva do aplicativo (nada de cor apagada) e
+   quem tira o preenchimento é
+   minimalista-superficies.css. É o padrão de cores da
+   matriz no modo clean virando o normal: cor viva só na
+   borda, no ícone e no texto pequeno, nunca em fundo
+   grande.
+
+   Vale nos dois modos de aparência: escuro minimalista é o
+   da prévia; claro minimalista é o mesmo desenho com fundo
+   claro e cores escuras o bastante para ler sobre branco.
+   Desligar o minimalista no botãozinho do final da Hoje
+   tira a classe e o visual colorido volta inteiro —
+   nenhum valor daqui vaza para ele. */
+
+html.layout-minimalista {
+  /* a paleta da prévia, igual à do aplicativo colorido */
+  --bg: #050a0e;
+  --surface: #0a1511;
+  --surface-2: #14261d;
+  --text: #f2f7f4;
+  --dim: #b7ccbe;
+  --border: #2b4a39;
+  --accent: #00dc82;
+  --accent-soft: #06301f;
+  --on-accent: #032117;
+  --green: #2fe08c;
+  --green-fill: #2fe08c;
+  --green-soft: #06301f;
+  --gold: #ffc21c;
+  --gold-fill: #ffc21c;
+  --gold-soft: #33270a;
+  --orange: #ffa02e;
+  --orange-fill: #ffa02e;
+  --orange-soft: #33200a;
+  --pink: #ff7ab6;
+  --pink-soft: #331a27;
+  --blue: #7fb8e8;
+  --blue-soft: #16293d;
+  --purple: #b388ff;
+  --purple-soft: #2a1e42;
+  --cyan: #5ec8d8;
+  --cyan-soft: #0a2e38;
+  --danger: #ff9a8a;
+  --danger-fill: #e88a7a;
+  --overlay-soft: rgba(0, 0, 0, 0.25);
+  --focus-ring: #7be8b0;
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+/* claro + minimalista: mesmo desenho clean, fundo claro;
+   a cor continua viva, escura o bastante para ler como
+   borda, ícone e texto sobre o fundo claro */
+html.layout-minimalista.theme-light {
+  --bg: #f7faf8;
+  --surface: #ffffff;
+  --surface-2: #eef4f0;
+  --text: #10231a;
+  --dim: #40584a;
+  --border: #b9d2c2;
+  --accent: #007a4d;
+  --accent-soft: #d7f3e3;
+  --on-accent: #ffffff;
+  --green: #007a4d;
+  --green-fill: #00a86b;
+  --green-soft: #d7f3e3;
+  --gold: #8a5a00;
+  --gold-fill: #e6a800;
+  --gold-soft: #fff0c2;
+  --orange: #9a4a00;
+  --orange-fill: #e67e00;
+  --orange-soft: #ffe7c7;
+  --pink: #b4236b;
+  --pink-soft: #ffe0ee;
+  --blue: #175f8a;
+  --blue-soft: #dcefff;
+  --purple: #6542b8;
+  --purple-soft: #e8defc;
+  --cyan: #0b6b7a;
+  --cyan-soft: #d9f4f8;
+  --danger: #b42318;
+  --danger-fill: #d64541;
+  --overlay-soft: rgba(16, 35, 26, 0.07);
+  --focus-ring: #007a4d;
+}

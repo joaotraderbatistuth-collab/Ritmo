@@ -467,6 +467,14 @@ export const SCHEMA_SYNC_STATEMENTS: string[] = [
    WHERE "email" = '${MASTER_EMAIL}'
      AND ("role" <> 'admin' OR "subscription_status" <> 'active' OR "trial_ends_at" IS NOT NULL)`,
 
+  // ---- Seu Ritmo (v217): estado do aplicativo por conta (gravação direta, linha por linha)
+  `CREATE TABLE IF NOT EXISTS "app_states" (
+    "user_id" integer PRIMARY KEY NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+    "data" text NOT NULL,
+    "version" integer NOT NULL DEFAULT 1,
+    "updated_at" timestamp DEFAULT now() NOT NULL
+  )`,
+
   // ---- 10 Ritus gratuitos iniciais (Clube do Livro e outros), uma única vez
   ...seedRitusStatements(MASTER_EMAIL),
 ];

@@ -719,3 +719,13 @@ export const dbHours = pgTable("db_hours", {
   hour: text("hour").primaryKey(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+// Seu Ritmo (v217): estado do aplicativo de cada pessoa, um registro por conta.
+// "version" sobe a cada gravação: o servidor só grava se a versão que o aparelho leu ainda é a atual
+// (troca atômica numa operação só), para duas abas/aparelhos nunca se sobrescreverem em silêncio.
+export const appStates = pgTable("app_states", {
+  userId: integer("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  data: text("data").notNull(),
+  version: integer("version").notNull().default(1),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});

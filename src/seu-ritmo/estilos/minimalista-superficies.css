@@ -1,0 +1,486 @@
+/* Modo minimalista — superfícies, fiel à prévia aprovada
+   (20/12/2026, refeito à noite depois da reclamação do
+   Maurício de que ativar "mudava muito pouca coisa" e não
+   parecia a prévia): bem clean — fundo é o fundo da página,
+   cartão transparente só com a borda fina na cor, ícone sem
+   caixinha, check sem preenchimento, botão principal
+   transparente com borda e texto na cor, e as cores vivas
+   de sempre só na borda, no ícone e no detalhe pequeno.
+   É o mesmo padrão de cores da matriz de Eisenhower no modo
+   clean, que ele aprovou: cabeçalho transparente, borda de
+   2px na cor viva do quadrante e texto comum — esse padrão
+   vira o normal do minimalista inteiro.
+
+   Cuidados para não quebrar nada:
+   - janela sobreposta (diálogo), menu inferior e aviso
+     flutuante mantêm fundo sólido: transparente ali
+     misturaria com o conteúdo atrás. A proteção vale para
+     a raiz fixa/grudada E para dentro dela — sem a raiz, a
+     página de tela cheia ficava transparente e o texto de
+     trás sobrepunha ao rolar (Hábitos, 20/12/2026, à
+     noite; o mesmo valia para Metas, Ranking, Evolução,
+     perfil, mensagens, assistente, voz, selos,
+     Personalização e Ajuda, e para os cabeçalhos
+     grudados do topo e do Saiba mais);
+   - página de tela cheia (classe pagina-cheia na raiz:
+     Hábitos, Metas, Ranking, chama, Evolução, perfil
+     público, mensagens, assistente, voz, selos,
+     Personalização, Ajuda e perfil de amigo) mantém o
+     fundo sólido da página, mas DENTRO dela o minimalista
+     vale igual ao resto — antes o miolo dessas páginas
+     ficava com o cartão preenchido de sempre, longe da
+     prévia aprovada;
+   - degradê sobre foto (legenda em cima da imagem) fica;
+   - foto continua foto; barra de progresso continua
+     mostrando o avanço, fina e na cor;
+   - anel de foco do teclado é outline e continua inteiro;
+   - informação nenhuma some: só o preenchimento sai. */
+
+/* nenhuma sombra de enfeite, em nenhuma área */
+html.layout-minimalista *,
+html.layout-minimalista *::before,
+html.layout-minimalista *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* halos coloridos desfocados atrás dos cartões somem */
+html.layout-minimalista .blur-3xl {
+  display: none !important;
+}
+
+/* cartão e superfície: transparente, só a borda fina —
+   como na prévia, onde a tela é o fundo da página com uma
+   bordinha e as linhas são separadas por fio, sem cartão
+   preenchido. Janela sobreposta e flutuante ficam de fora */
+html.layout-minimalista
+  [class*="bg-[var(--surface)]"]:not([role="dialog"] *):not(.fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista
+  [class*="bg-[var(--surface-2)]"]:not([role="dialog"] *):not(.fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista
+  [class*="bg-[var(--bg)]"]:not([role="dialog"] *):not(.fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+}
+
+/* fundo suave colorido (caixinha do ícone, selo, pílula
+   apagada): transparente — a cor fica no ícone e no texto,
+   como os tiles sem caixinha da prévia */
+html.layout-minimalista [class*="-soft)"]:not([role="dialog"] *):not(.fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+}
+
+/* véu escuro ou claro por cima do cartão (pílula interna,
+   caixinha apagada): transparente — fica só o texto e a
+   borda que o elemento já tem */
+html.layout-minimalista [class*="bg-[var(--overlay-soft)]"]:not(.fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista [class*="bg-black/"]:not(.fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista [class*="bg-white/"]:not(.fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+}
+
+/* preenchimento vivo de botão, pílula escolhida e check
+   feito: transparente com borda e texto na própria cor —
+   padrão da matriz clean e do botão da prévia. O texto
+   escuro que ia sobre o preenchimento vira a cor do fundo */
+html.layout-minimalista [class*="bg-[var(--accent)]"]:not(.fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--accent) !important;
+  color: var(--accent) !important;
+}
+html.layout-minimalista [class*="bg-[var(--green-fill)]"]:not(.fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista [class*="bg-[var(--green)]"]:not(.fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--green) !important;
+  color: var(--green) !important;
+}
+html.layout-minimalista [class*="bg-[var(--gold-fill)]"]:not(.fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista [class*="bg-[var(--gold)]"]:not(.fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--gold) !important;
+  color: var(--gold) !important;
+}
+html.layout-minimalista [class*="bg-[var(--orange-fill)]"]:not(.fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista [class*="bg-[var(--orange)]"]:not(.fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--orange) !important;
+  color: var(--orange) !important;
+}
+html.layout-minimalista [class*="bg-[var(--pink)]"]:not(.fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--pink) !important;
+  color: var(--pink) !important;
+}
+html.layout-minimalista [class*="bg-[var(--blue)]"]:not(.fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--blue) !important;
+  color: var(--blue) !important;
+}
+html.layout-minimalista [class*="bg-[var(--purple)]"]:not(.fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--purple) !important;
+  color: var(--purple) !important;
+}
+html.layout-minimalista [class*="bg-[var(--cyan)]"]:not(.fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--cyan) !important;
+  color: var(--cyan) !important;
+}
+html.layout-minimalista [class*="bg-[var(--danger-fill)]"]:not(.fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--danger) !important;
+  color: var(--danger) !important;
+}
+
+/* degradê decorativo: transparente, texto comum — o
+   degradê sobre foto (legenda) é preservado */
+html.layout-minimalista
+  [class*="bg-gradient"]:not([class*="from-black"]):not([role="dialog"] *):not(.fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista
+  [class*="linear-gradient"]:not([role="dialog"] *):not(.fixed *):not(.fixed):not(.sticky) {
+  background-image: none !important;
+  background-color: transparent !important;
+  color: var(--text) !important;
+}
+
+/* brilho degradê escrito direto no elemento (cartão da
+   Hoje, bloco de hábitos/tarefas, topo de área, painel,
+   atalho, ferramenta): transparente — fica a borda que o
+   cartão já tem, na cor dele */
+html.layout-minimalista [style*="gradient"]:not([role="dialog"] *):not(.fixed *):not(.fixed):not(.sticky) {
+  background: transparent !important;
+}
+
+/* círculo com preenchimento (chama, avatar de iniciais,
+   selo, bolinha de check): transparente com borda — na
+   prévia a chama vira só o ícone e o check feito é borda
+   verde com o sinal verde, sem preencher */
+html.layout-minimalista
+  .rounded-full[style*="background"]:not([class*="h-1.5"]):not([class*="h-2"]):not([class*="h-3"]):not(.fixed *):not(.fixed):not(.sticky) {
+  background: transparent !important;
+  border: 1px solid var(--border);
+  /* iniciais do avatar eram brancas sobre o preenchimento:
+     sem ele, texto comum, legível no escuro e no claro */
+  color: var(--text) !important;
+}
+html.layout-minimalista
+  section[aria-label^="Sua chama"]
+  .rounded-full[style*="background"] {
+  border-color: var(--orange);
+}
+html.layout-minimalista section[aria-label^="Sua chama"] svg {
+  fill: transparent !important;
+  color: var(--orange) !important;
+}
+
+/* barra de progresso: trilho fiozinho e avanço na cor,
+   sem barra grande colorida */
+html.layout-minimalista [role="progressbar"] {
+  background: var(--border) !important;
+  height: 4px !important;
+}
+html.layout-minimalista [role="progressbar"] > * {
+  background: var(--accent) !important;
+}
+
+/* palavra pintada em degradê vira texto comum, legível */
+html.layout-minimalista .bg-clip-text {
+  background-image: none !important;
+  background-color: transparent !important;
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text);
+}
+
+/* cantos menos redondos, como os cartões de ferramenta da
+   prévia (16px); pílula e círculo continuam redondos */
+html.layout-minimalista .rounded-3xl {
+  border-radius: 16px;
+}
+html.layout-minimalista .rounded-2xl {
+  border-radius: 12px;
+}
+
+/* botão principal como o da prévia: transparente, borda e
+   texto na cor; quadradinho da marca idem */
+html.layout-minimalista .btn-primary {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+html.layout-minimalista .logo-tile {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+/* interruptor: trilho transparente com borda; ligado, a
+   borda e a bolinha são da cor do acento e o "Ligado"
+   escrito confirma; desligado, borda e bolinha apagadas */
+html.layout-minimalista [role="switch"] > span:last-child > span:first-child {
+  background: transparent !important;
+  border: 1px solid var(--switch-off-track) !important;
+}
+html.layout-minimalista
+  [role="switch"][aria-checked="true"]
+  > span:last-child
+  > span:first-child {
+  border-color: var(--accent) !important;
+}
+html.layout-minimalista [role="switch"] > span:last-child > span:first-child > span {
+  background: var(--dim) !important;
+}
+html.layout-minimalista
+  [role="switch"][aria-checked="true"]
+  > span:last-child
+  > span:first-child
+  > span {
+  background: var(--accent) !important;
+}
+
+/* atalho da Hoje: transparente, só o anel e o ícone/texto
+   na cor da área — como as ferramentas da prévia */
+html.layout-minimalista nav[aria-label^="Atalhos"] button {
+  background: transparent !important;
+  border: 1px solid transparent;
+}
+
+/* cabeçalho grudado (topo do aplicativo, topo do Saiba
+   mais, cartão grudado da Hoje): fundo sólido da página,
+   sem vidro desfocado — o conteúdo rola por baixo sem
+   aparecer nem sobrepor o texto (20/12/2026, à noite) */
+html.layout-minimalista .sticky {
+  background-color: var(--bg) !important;
+  backdrop-filter: none !important;
+}
+
+/* página de tela cheia: a raiz mantém o fundo sólido (é
+   ela que tampa a tela de trás) e o miolo recebe o mesmo
+   desenho clean do resto do aplicativo — cartão
+   transparente só com a borda, caixinha do ícone sem
+   preenchimento, botão e check só com borda e texto na
+   cor. Janela sobreposta aberta DENTRO da página (folha
+   com véu escuro) continua sólida: ela é fixa e o miolo
+   dela fica fora destas regras, como no resto. */
+html.layout-minimalista .pagina-cheia {
+  background-color: var(--bg) !important;
+}
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--surface)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--surface-2)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--bg)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [class*="-soft)"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--overlay-soft)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [class*="bg-black/"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [class*="bg-white/"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+}
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--accent)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--accent) !important;
+  color: var(--accent) !important;
+}
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--green-fill)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--green)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--green) !important;
+  color: var(--green) !important;
+}
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--gold-fill)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--gold)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--gold) !important;
+  color: var(--gold) !important;
+}
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--orange-fill)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--orange)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--orange) !important;
+  color: var(--orange) !important;
+}
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--pink)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--pink) !important;
+  color: var(--pink) !important;
+}
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--blue)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--blue) !important;
+  color: var(--blue) !important;
+}
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--purple)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--purple) !important;
+  color: var(--purple) !important;
+}
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--cyan)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--cyan) !important;
+  color: var(--cyan) !important;
+}
+html.layout-minimalista .pagina-cheia [class*="bg-[var(--danger-fill)]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--danger) !important;
+  color: var(--danger) !important;
+}
+html.layout-minimalista .pagina-cheia [class*="bg-gradient"]:not([class*="from-black"]):not(.pagina-cheia .fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [class*="linear-gradient"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background-image: none !important;
+  background-color: transparent !important;
+  color: var(--text) !important;
+}
+html.layout-minimalista .pagina-cheia [style*="gradient"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background: transparent !important;
+}
+html.layout-minimalista
+  .pagina-cheia
+  .rounded-full[style*="background"]:not([class*="h-1.5"]):not([class*="h-2"]):not([class*="h-3"]):not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background: transparent !important;
+  border: 1px solid var(--border);
+  color: var(--text) !important;
+}
+
+/* preenchimento suave escrito direto no elemento
+   (caixinha do ícone e selo com a cor da área misturada):
+   transparente — a cor já está no texto e no ícone, como
+   nos tiles sem caixinha da prévia (20/12/2026, à noite) */
+html.layout-minimalista [style*="color-mix"]:not([role="dialog"] *):not(.fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [style*="color-mix"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background: transparent !important;
+}
+
+/* revisão linha por linha do minimalista (20/12/2026, à
+   noite — muito erro bobo): o que dependia de
+   preenchimento, sombra ou anel para significar alguma
+   coisa volta a significar, no desenho clean */
+
+/* anel de selecionado/atual/destaque (ring-2) era sombra:
+   com a sombra fora, o selecionado sumia. Volta como
+   contorno na mesma cor — borda na cor, como o resto da
+   prévia. Anel fino de cartão/pílula (ring-1) continua
+   fora: restaurar pesava a tela de caixas, longe do clean
+   de aplicativo de produtividade */
+html.layout-minimalista [class*="ring-2"]:not(:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+html.layout-minimalista [class*="ring-[var(--accent)]"]:not(:focus-visible) {
+  outline-color: var(--accent);
+}
+html.layout-minimalista [class*="ring-[var(--gold)]"]:not(:focus-visible) {
+  outline-color: var(--gold);
+}
+html.layout-minimalista [class*="ring-[var(--green)]"]:not(:focus-visible) {
+  outline-color: var(--green);
+}
+html.layout-minimalista [class*="ring-[var(--orange)]"]:not(:focus-visible) {
+  outline-color: var(--orange);
+}
+html.layout-minimalista [class*="ring-[var(--cyan)]"]:not(:focus-visible) {
+  outline-color: var(--cyan);
+}
+html.layout-minimalista [class*="ring-[var(--pink)]"]:not(:focus-visible) {
+  outline-color: var(--pink);
+}
+html.layout-minimalista [class*="ring-[var(--text)]"]:not(:focus-visible) {
+  outline-color: var(--text);
+}
+html.layout-minimalista [class*="ring-[var(--surface)]"]:not(:focus-visible) {
+  outline-color: var(--bg);
+}
+
+/* pílula selecionada que era preenchida (botão Foco do dia
+   do card, abinhas Tarefas/Hábitos do Foco do dia): borda
+   mais grossa no selecionado, para não ficar igual ao não
+   selecionado só com a cor do texto */
+html.layout-minimalista button[aria-pressed="true"][class*="-fill)]"] {
+  border-width: 2px !important;
+  font-weight: 800;
+}
+
+/* botão destrutivo vermelho preenchido: transparente, só
+   borda e texto na cor de perigo, como o botão principal */
+html.layout-minimalista [class*="bg-[#ff5a4e]"]:not(.fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [class*="bg-[#ff5a4e]"]:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  background-color: transparent !important;
+  border: 1px solid var(--danger) !important;
+  color: var(--danger) !important;
+}
+
+/* ícone branco sobre degradê inline (coração de incentivar):
+   sem o degradê, branco sumia no claro — ícone na cor do
+   texto, preenchido, com bordinha neutra */
+html.layout-minimalista [style*="gradient"].text-white:not(.fixed *):not(.fixed):not(.sticky),
+html.layout-minimalista .pagina-cheia [style*="gradient"].text-white:not(.pagina-cheia .fixed *):not(.fixed):not(.sticky) {
+  color: var(--text) !important;
+  border: 1px solid var(--border);
+}
+
+/* barra de progresso fora do role=progressbar: o trecho
+   preenchido é dado, não enfeite — mantém o preenchimento
+   na cor e o trilho fiozinho, senão o avanço sumia e o
+   trecho parecia a barra inteira */
+html.layout-minimalista [class*="rounded-full"]:has(> [style*="width:"]) {
+  background-color: var(--border) !important;
+}
+html.layout-minimalista [style*="width:"][class*="bg-[var(--accent)]"],
+html.layout-minimalista [style*="width:"][style*="gradient"] {
+  background: var(--accent) !important;
+  border: none !important;
+}
+html.layout-minimalista [style*="width:"][class*="bg-[var(--green-fill)]"],
+html.layout-minimalista [style*="width:"][class*="bg-[var(--green)]"] {
+  background: var(--green-fill) !important;
+  border: none !important;
+}
+html.layout-minimalista [style*="width:"][class*="bg-[var(--gold-fill)]"],
+html.layout-minimalista [style*="width:"][class*="bg-[var(--gold)]"] {
+  background: var(--gold-fill) !important;
+  border: none !important;
+}
+html.layout-minimalista [style*="width:"][class*="bg-[var(--orange-fill)]"],
+html.layout-minimalista [style*="width:"][class*="bg-[var(--orange)]"] {
+  background: var(--orange-fill) !important;
+  border: none !important;
+}
+html.layout-minimalista [style*="width:"][class*="bg-[var(--pink)]"] {
+  background: var(--pink) !important;
+  border: none !important;
+}
+html.layout-minimalista [style*="width:"][class*="bg-[var(--blue)]"] {
+  background: var(--blue) !important;
+  border: none !important;
+}
+html.layout-minimalista [style*="width:"][class*="bg-[var(--purple)]"] {
+  background: var(--purple) !important;
+  border: none !important;
+}
+html.layout-minimalista [style*="width:"][class*="bg-[var(--cyan)]"] {
+  background: var(--cyan) !important;
+  border: none !important;
+}
+html.layout-minimalista [style*="width:"][class*="bg-[var(--danger-fill)]"] {
+  background: var(--danger-fill) !important;
+  border: none !important;
+}
+
+/* botão/etiqueta sobre foto (véu preto transparente no
+   minimalista): bordinha clara para o ícone branco não
+   sumir na foto clara */
+html.layout-minimalista [class*="bg-black/"].text-white:not(.fixed):not(.sticky) {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+html.layout-minimalista [class*="ring-[#ffb02e]"]:not(:focus-visible) {
+  outline-color: #ffb02e;
+}
+html.layout-minimalista [class*="ring-[#8fd0ff]"]:not(:focus-visible) {
+  outline-color: #8fd0ff;
+}
+html.layout-minimalista [class*="ring-white"]:not(:focus-visible) {
+  outline-color: rgba(255, 255, 255, 0.4);
+}
+/* chama da Hoje já tem a borda laranja dela: sem contorno
+   dobrado por cima */
+html.layout-minimalista
+  section[aria-label^="Sua chama"]
+  [class*="ring-2"]:not(:focus-visible) {
+  outline: none;
+}
