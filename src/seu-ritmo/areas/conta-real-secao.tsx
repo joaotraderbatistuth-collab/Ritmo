@@ -4,7 +4,7 @@
    vê a própria conta, a situação do plano Completo (decidida pela
    assinatura no servidor) e sai da conta. Mesmo padrão visual das
    outras seções do Geral. */
-import { CreditCard, LogOut } from "lucide-react";
+import { CreditCard, LogOut, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { contaReal, irParaAssinatura } from "./conta-real";
 
@@ -61,6 +61,15 @@ export function ContaRealSecao() {
           >
             <CreditCard size={16} aria-hidden /> Assinar o Completo
           </button>
+        ) : null}
+        {c.admin ? (
+          <a
+            href="/admin"
+            aria-label="Abrir o painel administrativo: números, moderação, vendas e usuários"
+            className="flex min-h-11 items-center gap-2 rounded-full bg-[var(--surface-2)] px-5 py-3 text-base font-semibold text-[var(--accent)]"
+          >
+            <ShieldCheck size={16} aria-hidden /> Painel administrativo
+          </a>
         ) : null}
         <button
           type="button"

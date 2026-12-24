@@ -18,7 +18,7 @@ export const PERMISSIONS = [
   { key: 'withdrawals', label: 'Saques', description: 'Aprovar, pagar ou recusar saques de afiliados.' },
   { key: 'refunds', label: 'Estornos', description: 'Estornar pedidos (reverte as comissões e pode encerrar o acesso).' },
   { key: 'exports', label: 'Planilhas', description: 'Baixar planilhas de dados (usuários, vendas, comissões...).' },
-  { key: 'moderation', label: 'Moderação do Feed', description: 'Analisar denúncias do Feed, esconder conteúdo, silenciar usuários e suspender Ritus.' },
+  { key: 'moderation', label: 'Moderação', description: 'Analisar denúncias do Seu Ritmo (Juntos, Praça, Marketplace) e do Feed antigo, remover conteúdo, silenciar usuários e suspender Ritus.' },
   { key: 'audit', label: 'Auditoria', description: 'Ver o histórico de tudo o que os administradores fizeram.' },
   { key: 'errors', label: 'Erros do sistema', description: 'Ver os erros que aconteceram no app e no servidor e marcar como resolvidos.' },
   { key: 'notifications', label: 'Enviar notificações', description: 'Mandar notificações para o celular: teste para si, para uma pessoa ou para todos.' },
@@ -110,6 +110,8 @@ export const ACTION_PERMISSION: Record<string, AdminPermission> = {
   refund_order: 'refunds',
   moderate_content: 'moderation',
   set_user_muted: 'moderation',
+  sr_moderar_conteudo: 'moderation',
+  sr_denuncia: 'moderation',
   set_team_active: 'moderation',
   create_admin: 'admins_create',
   cancel_admin_invite: 'admins_create',
@@ -149,6 +151,7 @@ export function filterDashboardByPermissions<T extends Record<string, any>>(data
   if (can(perms, 'withdrawals')) out.withdrawals = data.withdrawals;
   if (can(perms, 'audit')) out.audit = data.audit;
   if (can(perms, 'moderation')) out.moderation = data.moderation;
+  if (can(perms, 'overview') || can(perms, 'moderation')) out.seuRitmo = data.seuRitmo;
   if (can(perms, 'admins_manage') || can(perms, 'admins_create')) out.admins = data.admins;
   return out;
 }

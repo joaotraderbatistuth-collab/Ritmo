@@ -42,6 +42,7 @@ function SeuRitmoPagina() {
           situacao: u.access?.effectiveStatus || 'desconhecida',
           diasRestantes: Number(u.access?.daysLeft || 0),
           admin: u.role === 'admin',
+          codigoIndicacao: u.referralCode || '',
         });
         setEtapa('pronto');
       })

@@ -49,6 +49,15 @@ useState
 } from "react";
 import { AnuncioDeTela } from "./areas/acessibilidade";
 import { dateKey } from "./areas/formatacao";
+import { useSocialReal } from "./areas/social-sincronia";
+import { contaReal } from "./areas/conta-real";
+
+/* aplicativo real: sem nome escolhido na Personalização, vale o nome
+   do cadastro (é ele que aparece para as outras pessoas) */
+function comNomeDaConta(s: SimState): SimState {
+  if (s.settings.displayName.trim() || !contaReal().nome) return s;
+  return { ...s, settings: { ...s.settings, displayName: contaReal().nome.slice(0, 40) } };
+}
 
 import {
 parseState
@@ -156,7 +165,7 @@ export function App() {
   }
   return (
     <Sim
-      initial={parseState(startFresh ? null : raw)}
+      initial={comNomeDaConta(parseState(startFresh ? null : raw))}
       initialVersion={saved.data?.version ?? 0}
     />
   );
@@ -805,6 +814,9 @@ function Sim({ initial, initialVersion }: { initial: SimState; initialVersion: n
      real, cada um vira o serviço/API da área dona. */
   const { simNotice, setSimNotice, showSimNotice, chestPopup, dismissChestPopup, showChestPopup, privateNotice, showPrivateNotice, assistantNotice, showAssistantNotice, dismissAssistantNotice, dismissPrivateNotice, typingPersonId, setTypingPersonId, replyTimersRef } = useAvisosApp({ focusTotalSilencingNow, stateRef });
   const { gainToast, setGainToast, closeGain, setCloseGain, showGainToast, pendingVoiceConfirmRef, commit, closeDay, syncDayWithHabits, markHabitDone, toggleHabit } = useNucleoApp({ focusTotalSilencingNow, stateRef, showSimNotice, assistantOpen, undoTimerRef, setUndoToast, setState, setCelebrating });
+  /* aplicativo real: Juntos, Praça, Marketplace, mensagens, elogios e
+     denúncias entre pessoas de verdade (areas/social-ponte.ts) */
+  useSocialReal({ state, stateRef, setState, commit, showSimNotice, showPrivateNotice });
   const { schedulePrivateReply, schedulePostReply, scheduleWinCheer } = criarRespostasSimulacao({ stateRef, replyTimersRef, setTypingPersonId, commit, showPrivateNotice, showSimNotice });
   const { decideStreakFreeze, avancarAteHoje } = criarAcoesViradaDia({ stateRef, commit, showSimNotice });
   /* aplicativo real: o dia vira pelo relógio do aparelho (fuso da

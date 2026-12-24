@@ -41,6 +41,11 @@ export async function loadMetrics(): Promise<(Metrics & { simulatedPayments: num
       UNION SELECT user_id, ${day('started_at')} FROM workouts WHERE started_at >= ${since}
       UNION SELECT user_id, ${day('created_at')} FROM feed_posts WHERE created_at >= ${since}
       UNION SELECT user_id, ${day('created_at')} FROM feed_comments WHERE created_at >= ${since}
+      UNION SELECT user_id, ${day('updated_at')} FROM app_states WHERE updated_at >= ${since}
+      UNION SELECT user_id, ${day('criado_em')} FROM sr_vitorias WHERE criado_em >= ${since}
+      UNION SELECT autor, ${day('criado_em')} FROM sr_topicos WHERE criado_em >= ${since}
+      UNION SELECT autor, ${day('criado_em')} FROM sr_comentarios WHERE criado_em >= ${since}
+      UNION SELECT de_user, ${day('criado_em')} FROM sr_mensagens WHERE criado_em >= ${since}
     `)
   ).map((r) => ({ userId: Number(r.user_id), day: String(r.day) }));
 
@@ -56,7 +61,12 @@ export async function loadMetrics(): Promise<(Metrics & { simulatedPayments: num
     { feature: 'Diário', users7d: await count(sql`SELECT count(DISTINCT user_id) n FROM journal_entries WHERE date >= ${weekDay}`) },
     { feature: 'Treino (GPS)', users7d: await count(sql`SELECT count(DISTINCT user_id) n FROM workouts WHERE created_at >= ${week}`) },
     { feature: 'Secretário (lembretes)', users7d: await count(sql`SELECT count(DISTINCT user_id) n FROM reminders WHERE created_at >= ${week}`) },
-    { feature: 'Feed (publicou ou comentou)', users7d: await count(sql`SELECT count(DISTINCT user_id) n FROM (SELECT user_id FROM feed_posts WHERE created_at >= ${week} UNION ALL SELECT user_id FROM feed_comments WHERE created_at >= ${week}) x`) },
+    { feature: 'Seu Ritmo (usou o app novo)', users7d: await count(sql`SELECT count(*) n FROM app_states WHERE updated_at >= ${week}`) },
+    { feature: 'Juntos (compartilhou vitória ou deu parabéns)', users7d: await count(sql`SELECT count(DISTINCT u) n FROM (SELECT user_id u FROM sr_vitorias WHERE criado_em >= ${week} UNION ALL SELECT de_user FROM sr_incentivos WHERE criado_em >= ${week}) x`) },
+    { feature: 'Praça (tópico ou comentário)', users7d: await count(sql`SELECT count(DISTINCT u) n FROM (SELECT autor u FROM sr_topicos WHERE criado_em >= ${week} UNION ALL SELECT autor FROM sr_comentarios WHERE criado_em >= ${week}) x`) },
+    { feature: 'Mensagens privadas', users7d: await count(sql`SELECT count(DISTINCT de_user) n FROM sr_mensagens WHERE criado_em >= ${week}`) },
+    { feature: 'Marketplace (anunciou)', users7d: await count(sql`SELECT count(DISTINCT vendedor) n FROM sr_anuncios WHERE criado_em >= ${week}`) },
+    { feature: 'Feed antigo (publicou ou comentou)', users7d: await count(sql`SELECT count(DISTINCT user_id) n FROM (SELECT user_id FROM feed_posts WHERE created_at >= ${week} UNION ALL SELECT user_id FROM feed_comments WHERE created_at >= ${week}) x`) },
   ].sort((a, b) => b.users7d - a.users7d);
 
   const metrics = computeMetrics({ users, payments, activity, today: brDay(), priceCents: PLAN_PRICE_CENTS });

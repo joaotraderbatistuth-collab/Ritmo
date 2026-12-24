@@ -9,6 +9,9 @@ import { COMPLIMENT_TYPES } from "./pessoas-reconhecimento";
 import { communityFollowUpText } from "./simulacao-interacao";
 import type { RefObject } from "react";
 
+/* aplicativo real: participante que não sou eu é pessoa de verdade */
+const PESSOAS_REAIS = true;
+
 export interface CriarAcoesViradaDiaEntrada {
   stateRef: RefObject<SimState>;
   commit: (nextInput: SimState) => void;
@@ -171,6 +174,8 @@ export function criarAcoesViradaDia({ stateRef, commit, showSimNotice }: CriarAc
             if (p.id === "me" || progress.completed) {
               return { ...p, done: Math.min(progress.done, progress.target) };
             }
+            /* aplicativo real: progresso de outra pessoa não se inventa */
+            if (PESSOAS_REAIS) return p;
             const restDay =
               (Math.abs(dayNumber) +
                 [...p.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0)) %
@@ -198,7 +203,7 @@ export function criarAcoesViradaDia({ stateRef, commit, showSimNotice }: CriarAc
       return {
         ...challenge,
         participants: challenge.participants.map((p) => {
-          if (p.id === "me" || p.done >= p.target) return p;
+          if (p.id === "me" || p.done >= p.target || PESSOAS_REAIS) return p;
           const restDay =
             (Math.abs(dayNumber) +
               [...p.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0)) %
@@ -275,31 +280,10 @@ export function criarAcoesViradaDia({ stateRef, commit, showSimNotice }: CriarAc
         streakFreezesUsed: freezesUsedThisMonth,
         streakFrozenDate: base.streakFrozenDate ?? null,
         streakFreezePending: freezePending,
-        friends: base.friends.map((f) => {
-          /* a turma também faz o dia dela: pontos na virada, no
-             ritmo de cada um (constância rende mais), para a liga
-             se mexer e a perseguição ser de verdade */
-          const hash = [...f.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
-          const daily =
-            f.doneToday === false
-              ? 4 + ((Math.abs(dayNumber) + hash) % 7)
-              : 14 + Math.min(14, Math.floor(f.streak / 2)) + ((Math.abs(dayNumber) + hash) % 9);
-          const gain = daily * daysJumped + (friendChallengeBonus.get(f.id) ?? 0);
-          return {
-            ...f,
-            cheered: false,
-            cheerMessage: null,
-            myComments: [],
-            /* pedido de conexão pendente: aceito na virada do dia,
-               virando conexão de amizade; a estrelinha de amigo
-               próximo é marcação posterior, feita pela pessoa */
-            connected: f.connected || f.close || f.connectionRequested === true,
-            connectionRequested: false,
-            points: f.points + gain,
-            weekPoints: weekClosed ? gain : (f.weekPoints ?? 0) + gain,
-            monthPoints: monthChanged ? gain : (f.monthPoints ?? 0) + gain,
-          };
-        }),
+        /* aplicativo real: as pessoas são de verdade — ninguém ganha
+           ponto, aceita conexão nem "faz o dia" sozinho na virada; o
+           que elas fazem chega pelo servidor (areas/social-ponte.ts) */
+        friends: base.friends,
         challenges: challengesNext,
         /* ranking da semana e passe do mês recomeçam nas viradas */
         weekPoints: weekClosed ? 0 : (base.weekPoints ?? 0),

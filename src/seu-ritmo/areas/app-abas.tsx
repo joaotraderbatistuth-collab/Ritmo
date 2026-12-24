@@ -415,9 +415,9 @@ export function AppAbas({ tab, tabNonce, state, doneCount, toggleHabit, shareHab
     )}
     </div>
 
-    <p className="mt-8 text-center text-xs text-[var(--dim)]">
-      Simulação com amigos e dados fictícios, para você sentir o fluxo.
-    </p>
+    {/* aplicativo real: sem o rodapé "Simulação com amigos e dados
+        fictícios" do protótipo — aqui as pessoas são de verdade */}
+    <div aria-hidden className="mt-8" />
     </>
   );
 }

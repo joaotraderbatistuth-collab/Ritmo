@@ -435,8 +435,14 @@ export function PersonProfile({
               aria-label={`Conectar para incentivar ${friend.name}: envia um pedido de conexão de amizade; depois do aceite, você pode marcar a estrelinha de amigo próximo`}
               className="btn-primary mt-4 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-base font-extrabold"
             >
-              <UserPlus size={18} aria-hidden /> Conectar para incentivar
+              <UserPlus size={18} aria-hidden />{" "}
+              {(friend as { pedidoRecebido?: boolean }).pedidoRecebido ? "Aceitar conexão" : "Conectar para incentivar"}
             </button>
+            {(friend as { pedidoRecebido?: boolean }).pedidoRecebido && (
+              <p role="status" className="mt-2 text-sm font-semibold text-[var(--accent)]">
+                {firstName} quer se conectar com você para se incentivarem.
+              </p>
+            )}
             <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
               Envia um pedido de conexão de amizade para {firstName}. Depois do
               aceite, a estrelinha marca quem é amigo próximo.

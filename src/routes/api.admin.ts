@@ -11,6 +11,7 @@ import {
 } from '../lib/admin-permissions.js';
 import { invalidateSessionCache } from '../lib/session.js';
 import { getModerationData, getTeamsFinance, moderateTarget, setUserFeedMuted, adminSetTeamActive } from '../lib/community-db.js';
+import { moderacaoSeuRitmo, moderarConteudoSeuRitmo, resolverDenunciaSeuRitmo, resumoSeuRitmo } from '../lib/seu-ritmo-social-db.js';
 import {
   findUserById,
   findUserByEmail,
@@ -139,7 +140,12 @@ export const Route = createFileRoute('/api/admin')({
           const answered = new Set((await listAllSurveys().catch(() => [])).filter((s) => s.completedAt).map((s) => s.userId));
           data.users = (data.users || []).map((u: any) => ({ ...u, surveyDone: answered.has(u.id) }));
         }
-        if (can(permissions, 'moderation')) data.moderation = await getModerationData().catch(() => null);
+        if (can(permissions, 'moderation')) {
+          data.moderation = await getModerationData().catch(() => null);
+          if (data.moderation) data.moderation.seuRitmo = await moderacaoSeuRitmo().catch(() => null);
+          else data.moderation = { reports: [], teams: [], seuRitmo: await moderacaoSeuRitmo().catch(() => null) };
+        }
+        if (can(permissions, 'overview') || can(permissions, 'moderation')) data.seuRitmo = await resumoSeuRitmo().catch(() => null);
         return Response.json({
           success: true,
           adminUser: { id: user.id, name: user.name, email: user.email, role: user.role, isMaster },
@@ -302,6 +308,20 @@ export const Route = createFileRoute('/api/admin')({
             await moderateTarget(String(body.targetType), Number(body.targetId), String(body.moderation));
             await logAdminAction(user, 'moderar_conteudo', { type: String(body.targetType), id: body.targetId }, { acao: body.moderation });
             return Response.json({ success: true, message: 'Moderação aplicada.' });
+          }
+          // Moderação do Seu Ritmo: remover/restaurar conteúdo e andamento das denúncias
+          if (action === 'sr_moderar_conteudo') {
+            const alvo = String(body.alvo || '');
+            const acao = body.acao === 'restaurar' ? 'restaurar' : 'remover';
+            if (!(await moderarConteudoSeuRitmo(alvo, acao))) return fail('Conteúdo inválido.', 400);
+            await logAdminAction(user, acao === 'remover' ? 'seu_ritmo_remover_conteudo' : 'seu_ritmo_restaurar_conteudo', { type: 'conteudo', id: alvo });
+            return Response.json({ success: true, message: acao === 'remover' ? 'Conteúdo removido do Seu Ritmo.' : 'Conteúdo restaurado.' });
+          }
+          if (action === 'sr_denuncia') {
+            const status = body.status === 'em análise' ? 'em análise' : 'resolvida';
+            await resolverDenunciaSeuRitmo(Number(body.id), status, String(body.acao || ''), user.email);
+            await logAdminAction(user, 'seu_ritmo_denuncia', { type: 'denuncia', id: body.id }, { status, acao: body.acao || '' });
+            return Response.json({ success: true, message: status === 'resolvida' ? 'Denúncia resolvida. Quem denunciou vê o andamento no app.' : 'Denúncia marcada como em análise.' });
           }
           if (action === 'set_user_muted') {
             const g = await guardTarget(body.targetUserId);

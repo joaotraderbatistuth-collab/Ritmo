@@ -34,6 +34,11 @@ export function communityAuthor(
   if (friend) {
     return { name: friend.name, initials: friend.initials, color: friend.color, isMe: false };
   }
+  /* aplicativo real: quem não é conexão vem do diretório do servidor */
+  const publica = state.pessoasPublicas?.[authorId];
+  if (publica) {
+    return { name: publica.name, initials: publica.initials, color: publica.color, isMe: false, photoUrl: publica.photo ?? null };
+  }
   return { name: "Alguém da comunidade", initials: "?", color: "#5b8a72", isMe: false };
 }
 

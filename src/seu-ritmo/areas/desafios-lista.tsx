@@ -210,7 +210,7 @@ export function DesafiosLista({ active, formOpen, setFormOpen, state, justClaime
                       .map((p) =>
                         p.id === "me"
                           ? "você"
-                          : (state.friends.find((f) => f.id === p.id)?.name.split(" ")[0] ?? "amigo"),
+                          : ((state.friends.find((f) => f.id === p.id)?.name ?? state.pessoasPublicas?.[p.id]?.name)?.split(" ")[0] ?? "amigo"),
                       )
                       .join(", ")}.`
                   : "Ninguém cumpriu desta vez — sem culpa, semana que vem tem outra."}

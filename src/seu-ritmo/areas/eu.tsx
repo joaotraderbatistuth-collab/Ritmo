@@ -358,7 +358,7 @@ export function Eu({
         <button
           type="button"
           aria-pressed={euTab === "geral"}
-          aria-label="Aba Geral do Eu: só o geral, seu ritmo, resumo, conta, simulação e ajuda"
+          aria-label="Aba Geral do Eu: só o geral, seu ritmo, resumo, conta, assinatura e ajuda"
           onClick={(event) => preserveScrollDuring(() => goEuTab("geral"), event.currentTarget)}
           className={`flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-1 rounded-[20px] px-0.5 py-2.5 text-xs font-extrabold tracking-tight transition-colors ${
             euTab === "geral" ? "btn-primary" : "bg-[var(--surface-2)] text-[var(--dim)]"

@@ -417,3 +417,7 @@ visual nem regra de produto:
 - `areas/conta-real.ts` — conta logada e régua do Completo vinda da assinatura no servidor (`/api/auth`).
 - `areas/conta-real-secao.tsx` — Eu → Geral → Assinatura e sessão (entra no lugar da seção Simulação).
 - `api.ts` — cliente das rotas `/api/seu-ritmo` (estado da conta) e `/api/seu-ritmo-ia` (plano da meta e assistente).
+- `areas/social-contrato.ts` — contrato da parte social real (operações e visão social que o servidor devolve).
+- `areas/social-ponte.ts` — compara o estado com o que o servidor já conhece e tira as operações; põe a resposta do servidor de volta no estado.
+- `areas/social-sincronia.ts` — quando sincronizar (abrir, depois de cada mudança, a cada 25 s e ao voltar ao app).
+- `areas/jogos-regras.ts` — régua de pontos do quiz e do Verdadeiro ou Mito, usada pelas telas e pela parte social real.

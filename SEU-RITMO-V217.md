@@ -41,11 +41,42 @@ as do protótipo; só mudou o que era do ambiente Muse ou da simulação.
    com IA. Sem ela, o plano sai por regra fixa e o assistente responde com os dados do aparelho.
 3. Push na `main` → deploy automático.
 
+## Parte social de verdade (segunda leva)
+
+Juntos, Praça, Marketplace, mensagens privadas, desafios e jogos agora ligam **pessoas reais**:
+
+| O quê | Como funciona |
+|---|---|
+| Conexões | "Adicionar pessoas" procura pelo nome quem já tem conta e manda o pedido; a outra pessoa aceita no Juntos. "Convidar" compartilha o link de cadastro com o código de indicação. |
+| Vitórias, parabéns, comentários | A vitória compartilhada vai para as conexões; parabéns (um por pessoa), comentários, elogios e depoimentos chegam para quem recebeu. |
+| Praça | Comunidades, membros, tópicos, comentários, curtidas e enquete são de todo mundo. |
+| Marketplace | Anúncios reais; "Tenho interesse" manda mensagem privada automática para quem anunciou. |
+| Mensagens privadas | Entre pessoas reais, com lido/não lido e aviso no celular. |
+| Desafios entre amigos | Quem cria convida as conexões; cada pessoa grava só o próprio progresso, medido no próprio aparelho. |
+| Jogos (quiz e Verdadeiro ou Mito) | O amigo recebe as mesmas perguntas/cartas; os pontos do resultado entram quando os dois jogam. Nada de placar inventado. |
+| Bloquear e denunciar | O bloqueio vale para os dois lados: a pessoa some de tudo e não manda mensagem. A denúncia vai para a fila de moderação do painel. |
+
+Como funciona por dentro: as telas do protótipo não mudaram. `src/seu-ritmo/areas/social-ponte.ts` compara o estado
+com o que o servidor já sabe e manda operações curtas para `/api/seu-ritmo-social`
+(`src/lib/seu-ritmo-social-db.ts`), que confere o dono de tudo pelo login, grava linha por linha
+(`ON CONFLICT` contra duplicação) e devolve a visão social da pessoa. Tabelas `sr_*` em
+`src/lib/social-schema.ts`, criadas sozinhas pelo `schema-sync`. Sincroniza ao abrir, logo depois de cada ação,
+a cada 25 s com o app aberto e ao voltar para ele.
+
+A virada do dia não inventa mais nada sobre os outros: ninguém ganha ponto, aceita conexão ou avança em desafio sozinho.
+
+## Painel administrativo
+
+- Nova aba **Seu Ritmo**: contas no app novo, quantas no Simples e no Completo, quem usou nos últimos 7 dias,
+  conexões, vitórias, comunidades, anúncios, mensagens e denúncias abertas, além das listas de comunidades e anúncios com o botão **Remover**.
+- **Moderação**: fila de denúncias do Seu Ritmo, com o conteúdo denunciado à vista e as ações remover/restaurar conteúdo,
+  silenciar/liberar autor (o silenciado não publica nem manda mensagem), "Marcar em análise" e "Resolver".
+  Quem denunciou vê o andamento no app. O Feed antigo continua logo abaixo.
+- **Números**: a atividade e o uso por recurso agora contam o app novo (Seu Ritmo, Juntos, Praça, Mensagens, Marketplace).
+- No app, admins veem o atalho **Painel administrativo** em Eu → Geral → Assinatura e sessão.
+
 ## Ainda não é real (pendências do pacote, seção 1)
 
-- **Parte social** (Juntos, Praça, Comunidades, Marketplace, mensagens, desafios entre amigos):
-  as telas estão lá, mas ainda gravam só no estado de cada pessoa. Ligar pessoas de verdade
-  exige rotas e tabelas por área, com moderação (pendência 1.5).
 - **Conectores** Google Agenda, Google Sheets e Strava continuam como prévia rotulada do
   protótipo; a importação por arquivo (.ics/CSV) já é real.
 - Comissão de afiliado na renovação (1.3), textos LGPD formais (1.4) e o banco no Lakebase:

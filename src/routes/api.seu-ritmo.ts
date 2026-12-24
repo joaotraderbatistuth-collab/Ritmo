@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { extractTokenFromRequest } from '../lib/auth.js';
 import { verifyActiveToken } from '../lib/session.js';
+import { trackActivity } from '../lib/activity.js';
 import { findUserById } from '../lib/server-db.js';
 import { computeAccess } from '../lib/access.js';
 import { APP_STATE_MAX_BYTES, deleteAppState, readAppState, writeAppState } from '../lib/app-state-db.js';
@@ -47,6 +48,7 @@ export const Route = createFileRoute('/api/seu-ritmo')({
         const token = extractTokenFromRequest(request);
         const payload = token ? await verifyActiveToken(token) : null;
         if (!payload) return Response.json({ error: 'Sessão expirada.' }, { status: 401 });
+        trackActivity(payload.userId);
         const completo = await temCompleto(payload.userId);
         const saved = await readAppState(payload.userId);
         if (saved.data === null) {

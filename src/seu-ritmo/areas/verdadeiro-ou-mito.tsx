@@ -45,6 +45,8 @@ export interface TruthMythCard {
 }
 
 export interface TruthMythGame {
+  /* aplicativo real: pontos do resultado já creditados (duelo com amigo) */
+  resultadoAplicado?: boolean;
   id: string;
   category: TruthMythCategory;
   /* ausente = jogou sozinho */
@@ -300,15 +302,8 @@ export function buildTruthMythDeck(
 
 /* pontos da partida: sozinho ganha por acerto; com amigo segue a
    régua do duelo de quiz (vencer leva mais, empate divide) */
-export function truthMythPoints(
-  myScore: number,
-  opponentScore: number | null,
-): number {
-  if (opponentScore === null) return myScore * 2;
-  if (myScore > opponentScore) return 20 + myScore * 2;
-  if (myScore === opponentScore) return 10;
-  return 0;
-}
+import { truthMythPoints } from "./jogos-regras";
+export { truthMythPoints };
 
 const CATEGORY_STYLE: Record<
   Exclude<TruthMythCategory, "misturado">,
@@ -343,6 +338,8 @@ export function VerdadeiroOuMitoSection({
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [revealed, setRevealed] = useState<boolean | null>(null);
   const [finished, setFinished] = useState<TruthMythGame | null>(null);
+  /* aplicativo real: partida que um amigo me mandou (mesmo baralho) */
+  const [recebido, setRecebido] = useState<TruthMythGame | null>(null);
 
   /* arrasto da carta */
   const [dragX, setDragX] = useState(0);
@@ -371,7 +368,27 @@ export function VerdadeiroOuMitoSection({
     return count;
   })();
 
+  /* jogar o baralho que um amigo mandou: as mesmas cartas, na mesma ordem */
+  function playReceived(game: TruthMythGame) {
+    const cards = game.cardIds
+      .map((cid) => TRUTH_MYTH_CARDS.find((c) => c.id === cid))
+      .filter((c): c is TruthMythCard => Boolean(c));
+    if (cards.length === 0) return;
+    setRecebido(game);
+    setGameId(game.id);
+    setCategory(game.category);
+    setDeck(cards);
+    setIndex(0);
+    setAnswers([]);
+    setRevealed(null);
+    setFinished(null);
+    setDragX(0);
+    setLeaving(0);
+    setNotice("");
+  }
+
   function startGame() {
+    setRecebido(null);
     const id = `verdade-mito-${Date.now()}`;
     setGameId(id);
     setDeck(buildTruthMythDeck(category, id));
@@ -412,15 +429,37 @@ export function VerdadeiroOuMitoSection({
     const myScore = answers.filter(
       (answer, i) => answer === deck[i]?.isTrue,
     ).length;
+    /* aplicativo real: o amigo joga o mesmo baralho no aparelho
+       dele; o placar dele chega pelo servidor. Sem o placar dele
+       ainda, nada de ponto de vitória agora — entra quando os dois
+       tiverem jogado (areas/social-ponte.ts) */
+    if (recebido) {
+      const opponentScore = recebido.opponentScore;
+      const pointsWon = opponentScore === null ? 0 : truthMythPoints(myScore, opponentScore);
+      const game: TruthMythGame = {
+        ...recebido,
+        myAnswers: answers,
+        myScore,
+        pointsWon,
+        resultadoAplicado: opponentScore !== null,
+      };
+      setState({
+        ...state,
+        points: state.points + pointsWon,
+        monthPoints: (state.monthPoints ?? 0) + pointsWon,
+        truthMythGames: games.map((g) => (g.id === recebido.id ? game : g)),
+      });
+      setRecebido(null);
+      setFinished(game);
+      setDeck(null);
+      setRevealed(null);
+      return;
+    }
     const opponent = withFriend
       ? state.friends.find((f) => f.id === opponentId)
       : undefined;
-    /* nesta simulação o amigo responde ao final, com o mesmo
-       baralho; no app real responderia no aparelho dele */
-    const opponentScore = opponent
-      ? Math.min(deck.length, 5 + (quizHash(gameId) % 4))
-      : null;
-    const pointsWon = truthMythPoints(myScore, opponentScore);
+    const opponentScore = null;
+    const pointsWon = opponent ? 0 : truthMythPoints(myScore, null);
     const game: TruthMythGame = {
       id: gameId,
       category,
@@ -698,6 +737,8 @@ export function VerdadeiroOuMitoSection({
                 : finished.myScore === finished.opponentScore
                   ? `Empate com ${finished.opponentName.split(" ")[0]} em ${finished.myScore} a ${finished.opponentScore}: +${finished.pointsWon} pontos para você.`
                   : `${finished.opponentName.split(" ")[0]} venceu por ${finished.opponentScore} a ${finished.myScore}. A revanche ensina mais que a vitória fácil.`
+              : finished.opponentName
+                ? `Placar enviado. ${finished.opponentName.split(" ")[0]} joga o mesmo baralho no aparelho dele; quando jogar, o resultado e os pontos aparecem aqui.`
               : finished.pointsWon > 0
                 ? `+${finished.pointsWon} pontos na sua planta. Cada carta errada virou uma coisa aprendida.`
                 : "Nenhum acerto dessa vez — mas cada explicação ficou. Tenta de novo?"}
@@ -821,8 +862,8 @@ export function VerdadeiroOuMitoSection({
                 ))}
               </div>
               <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
-                Vocês jogam com o mesmo baralho de {truthMythRoundSize(category)} cartas. Nesta
-                simulação, o amigo responde ao final da sua partida.
+                Vocês jogam com o mesmo baralho de {truthMythRoundSize(category)} cartas. O
+                amigo recebe o baralho no aparelho dele; quando ele jogar, o placar aparece aqui.
               </p>
             </>
           )}
@@ -861,13 +902,32 @@ export function VerdadeiroOuMitoSection({
                     ? ` · você × ${game.opponentName.split(" ")[0]}`
                     : " · sozinho"}
                 </p>
-                <p className="mt-1 text-base text-[var(--dim)]">
-                  {game.myScore} de {game.cardIds.length} acertos
-                  {game.opponentScore !== null
-                    ? ` · amigo fez ${game.opponentScore}`
-                    : ""}
-                  {game.pointsWon > 0 ? ` · +${game.pointsWon} pontos` : ""}
-                </p>
+                {game.myScore < 0 ? (
+                  <>
+                    <p className="mt-1 text-base text-[var(--dim)]">
+                      {game.opponentName?.split(" ")[0] ?? "Um amigo"} chamou você: jogue o mesmo baralho
+                      {game.opponentScore !== null ? " e veja quem acertou mais" : ""}.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => playReceived(game)}
+                      aria-label={`Jogar o baralho que ${game.opponentName ?? "o amigo"} mandou`}
+                      className="btn-primary mt-2 flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-extrabold"
+                    >
+                      <Layers size={16} aria-hidden /> Jogar agora
+                    </button>
+                  </>
+                ) : (
+                  <p className="mt-1 text-base text-[var(--dim)]">
+                    {game.myScore} de {game.cardIds.length} acertos
+                    {game.opponentScore !== null
+                      ? ` · amigo fez ${game.opponentScore}`
+                      : game.opponentName
+                        ? ` · esperando ${game.opponentName.split(" ")[0]} jogar`
+                        : ""}
+                    {game.pointsWon > 0 ? ` · +${game.pointsWon} pontos` : ""}
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={() =>

@@ -28,6 +28,7 @@ import { Route as ApiTasksRouteImport } from './routes/api.tasks'
 import { Route as ApiSurveyRouteImport } from './routes/api.survey'
 import { Route as ApiStoriesRouteImport } from './routes/api.stories'
 import { Route as ApiShareRouteImport } from './routes/api.share'
+import { Route as ApiSeuRitmoSocialRouteImport } from './routes/api.seu-ritmo-social'
 import { Route as ApiSeuRitmoIaRouteImport } from './routes/api.seu-ritmo-ia'
 import { Route as ApiSeuRitmoRouteImport } from './routes/api.seu-ritmo'
 import { Route as ApiPushRouteImport } from './routes/api.push'
@@ -152,6 +153,11 @@ const ApiStoriesRoute = ApiStoriesRouteImport.update({
 const ApiShareRoute = ApiShareRouteImport.update({
   id: '/api/share',
   path: '/api/share',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSeuRitmoSocialRoute = ApiSeuRitmoSocialRouteImport.update({
+  id: '/api/seu-ritmo-social',
+  path: '/api/seu-ritmo-social',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSeuRitmoIaRoute = ApiSeuRitmoIaRouteImport.update({
@@ -343,6 +349,7 @@ export interface FileRoutesByFullPath {
   '/api/push': typeof ApiPushRoute
   '/api/seu-ritmo': typeof ApiSeuRitmoRoute
   '/api/seu-ritmo-ia': typeof ApiSeuRitmoIaRoute
+  '/api/seu-ritmo-social': typeof ApiSeuRitmoSocialRoute
   '/api/share': typeof ApiShareRoute
   '/api/stories': typeof ApiStoriesRoute
   '/api/survey': typeof ApiSurveyRoute
@@ -394,6 +401,7 @@ export interface FileRoutesByTo {
   '/api/push': typeof ApiPushRoute
   '/api/seu-ritmo': typeof ApiSeuRitmoRoute
   '/api/seu-ritmo-ia': typeof ApiSeuRitmoIaRoute
+  '/api/seu-ritmo-social': typeof ApiSeuRitmoSocialRoute
   '/api/share': typeof ApiShareRoute
   '/api/stories': typeof ApiStoriesRoute
   '/api/survey': typeof ApiSurveyRoute
@@ -446,6 +454,7 @@ export interface FileRoutesById {
   '/api/push': typeof ApiPushRoute
   '/api/seu-ritmo': typeof ApiSeuRitmoRoute
   '/api/seu-ritmo-ia': typeof ApiSeuRitmoIaRoute
+  '/api/seu-ritmo-social': typeof ApiSeuRitmoSocialRoute
   '/api/share': typeof ApiShareRoute
   '/api/stories': typeof ApiStoriesRoute
   '/api/survey': typeof ApiSurveyRoute
@@ -499,6 +508,7 @@ export interface FileRouteTypes {
     | '/api/push'
     | '/api/seu-ritmo'
     | '/api/seu-ritmo-ia'
+    | '/api/seu-ritmo-social'
     | '/api/share'
     | '/api/stories'
     | '/api/survey'
@@ -550,6 +560,7 @@ export interface FileRouteTypes {
     | '/api/push'
     | '/api/seu-ritmo'
     | '/api/seu-ritmo-ia'
+    | '/api/seu-ritmo-social'
     | '/api/share'
     | '/api/stories'
     | '/api/survey'
@@ -601,6 +612,7 @@ export interface FileRouteTypes {
     | '/api/push'
     | '/api/seu-ritmo'
     | '/api/seu-ritmo-ia'
+    | '/api/seu-ritmo-social'
     | '/api/share'
     | '/api/stories'
     | '/api/survey'
@@ -653,6 +665,7 @@ export interface RootRouteChildren {
   ApiPushRoute: typeof ApiPushRoute
   ApiSeuRitmoRoute: typeof ApiSeuRitmoRoute
   ApiSeuRitmoIaRoute: typeof ApiSeuRitmoIaRoute
+  ApiSeuRitmoSocialRoute: typeof ApiSeuRitmoSocialRoute
   ApiShareRoute: typeof ApiShareRoute
   ApiStoriesRoute: typeof ApiStoriesRoute
   ApiSurveyRoute: typeof ApiSurveyRoute
@@ -801,6 +814,13 @@ declare module '@tanstack/react-router' {
       path: '/api/share'
       fullPath: '/api/share'
       preLoaderRoute: typeof ApiShareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/seu-ritmo-social': {
+      id: '/api/seu-ritmo-social'
+      path: '/api/seu-ritmo-social'
+      fullPath: '/api/seu-ritmo-social'
+      preLoaderRoute: typeof ApiSeuRitmoSocialRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/seu-ritmo-ia': {
@@ -1053,6 +1073,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPushRoute: ApiPushRoute,
   ApiSeuRitmoRoute: ApiSeuRitmoRoute,
   ApiSeuRitmoIaRoute: ApiSeuRitmoIaRoute,
+  ApiSeuRitmoSocialRoute: ApiSeuRitmoSocialRoute,
   ApiShareRoute: ApiShareRoute,
   ApiStoriesRoute: ApiStoriesRoute,
   ApiSurveyRoute: ApiSurveyRoute,

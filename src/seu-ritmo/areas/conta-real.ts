@@ -15,6 +15,8 @@ export interface ContaReal {
   situacao: "trial" | "active" | "canceled" | "expired" | "suspended" | "desconhecida";
   diasRestantes: number;
   admin: boolean;
+  /* código de indicação da conta (link de convite e afiliados) */
+  codigoIndicacao: string;
 }
 
 let atual: ContaReal = {
@@ -25,6 +27,7 @@ let atual: ContaReal = {
   situacao: "desconhecida",
   diasRestantes: 0,
   admin: false,
+  codigoIndicacao: "",
 };
 
 export function definirContaReal(conta: ContaReal): void {

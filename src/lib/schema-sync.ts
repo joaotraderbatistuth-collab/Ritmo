@@ -12,6 +12,7 @@ const TERMS =
   'Comissão total de 35% sobre pagamentos recorrentes elegíveis: 25% para quem indica diretamente (nível 1) e 10% distribuídos até o quarto nível da rede (5% no nível 2, 3% no nível 3 e 2% no nível 4). Resgate via chave PIX.';
 
 import { seedRitusStatements } from './ritus-seed.js';
+import { SOCIAL_SCHEMA_STATEMENTS } from './social-schema.js';
 
 // Conta master. Só o hash bcrypt da senha fica no código, nunca a senha em texto.
 const MASTER_EMAIL = 'batistuth@live.com';
@@ -474,6 +475,9 @@ export const SCHEMA_SYNC_STATEMENTS: string[] = [
     "version" integer NOT NULL DEFAULT 1,
     "updated_at" timestamp DEFAULT now() NOT NULL
   )`,
+
+  // ---- Seu Ritmo (v217): parte social entre pessoas reais (src/lib/social-schema.ts)
+  ...SOCIAL_SCHEMA_STATEMENTS,
 
   // ---- 10 Ritus gratuitos iniciais (Clube do Livro e outros), uma única vez
   ...seedRitusStatements(MASTER_EMAIL),

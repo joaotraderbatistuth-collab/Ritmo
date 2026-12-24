@@ -181,7 +181,7 @@ export function ChallengesSection({
     setCustomTitle("");
     setAddingTitle(false);
     setFormError(null);
-    setJustCreated(`Desafio “${title}” criado! Vale até domingo.`);
+    setJustCreated(`Desafio “${title}” criado! A turma recebe o convite no aparelho dela. Vale até domingo.`);
   }
 
   /* desafio por tempo × atividade: duração e atividade escolhidas,
@@ -389,7 +389,7 @@ export function ChallengesSection({
     const progress = challengeProgress(state, participant, challenge);
     const friend =
       participant.id === "me" ? undefined : state.friends.find((f) => f.id === participant.id);
-    const name = participant.id === "me" ? "Você" : (friend?.name ?? "Amigo");
+    const name = participant.id === "me" ? "Você" : (friend?.name ?? state.pessoasPublicas?.[participant.id]?.name ?? "Amigo");
     const missing = Math.max(0, progress.target - progress.done);
     return (
       <li key={participant.id} className="flex items-center gap-3 py-2.5">

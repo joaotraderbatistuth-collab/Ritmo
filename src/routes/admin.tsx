@@ -46,7 +46,7 @@ const STATUS_TONE: Record<string, string> = {
 const PERM_LABEL: Record<string, string> = Object.fromEntries(PERMISSIONS.map((p) => [p.key, p.label]));
 
 type Act = (body: Record<string, unknown>) => Promise<boolean>;
-type Tab = 'geral' | 'numeros' | 'erros' | 'notificacoes' | 'usuarios' | 'vagas' | 'creditos' | 'admins' | 'vendas' | 'cupons' | 'afiliados' | 'saques' | 'moderacao' | 'planilhas' | 'auditoria';
+type Tab = 'geral' | 'seuritmo' | 'numeros' | 'erros' | 'notificacoes' | 'usuarios' | 'vagas' | 'creditos' | 'admins' | 'vendas' | 'cupons' | 'afiliados' | 'saques' | 'moderacao' | 'planilhas' | 'auditoria';
 
 const inputCls = 'bg-[#0d1117] border border-[#30363d] rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:border-emerald-500';
 const btnPrimary = 'px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm disabled:opacity-50';
@@ -108,6 +108,7 @@ function AdminPage() {
   const tabs = useMemo(() => {
     const all: { id: Tab; label: string; icon: any; show: boolean }[] = [
       { id: 'geral', label: 'Visão geral', icon: LayoutDashboard, show: can('overview') || can('finance') },
+      { id: 'seuritmo', label: 'Seu Ritmo', icon: Sparkles, show: can('overview') || can('moderation') },
       { id: 'numeros', label: 'Números', icon: BarChart3, show: can('overview') },
       { id: 'erros', label: 'Erros', icon: Bug, show: can('errors') },
       { id: 'notificacoes', label: 'Notificações', icon: BellRing, show: can('notifications') },
@@ -192,6 +193,7 @@ function AdminPage() {
         )}
 
         {tab === 'geral' && <Overview data={data} />}
+        {tab === 'seuritmo' && <SeuRitmoTab data={data.seuRitmo} act={act} canModerate={can('moderation')} />}
         {tab === 'numeros' && <NumbersTab />}
         {tab === 'erros' && <ErrorsTab />}
         {tab === 'notificacoes' && <NotifyTab />}
@@ -300,7 +302,7 @@ function Overview({ data }: { data: any }) {
               <Card label="Cadastros" value={m.totalUsers} hint={`${m.newUsers7d} nos últimos 7 dias · ${m.newUsers30d} em 30 dias`} />
               <Card label="Assinantes pagos" value={m.paidSubscribers} tone="text-emerald-300" />
               <Card label="Em período de teste" value={m.trialUsers} tone="text-sky-300" />
-              <Card label="Expirados" value={m.expiredUsers} hint="Teste ou pagamento vencido" tone="text-amber-300" />
+              <Card label="Expirados" value={m.expiredUsers} hint="Teste ou pagamento vencido · seguem no Simples grátis" tone="text-amber-300" />
               <Card label="Conversão em pagantes" value={`${m.conversionPercent}%`} hint={`${m.payersEver} pessoa(s) com pagamento real ÷ cadastros`} />
               <Card label="Usaram o app em 7 dias" value={m.activeLast7d} hint={m.totalUsers ? `${Math.round((m.activeLast7d / m.totalUsers) * 100)}% dos cadastros` : ''} />
               <Card label="Desativados" value={m.suspendedUsers} tone="text-rose-300" />
@@ -1051,16 +1053,129 @@ function ReceiptModal({ title, w, requireConfirm, onClose, onSubmit }: { title: 
 /* Moderação do Feed e equipes                                         */
 /* ------------------------------------------------------------------ */
 
+const SR_ALVO: Record<string, string> = { pessoa: 'Pessoa', anuncio: 'Anúncio', postagem: 'Vitória', topico: 'Tópico', comentario: 'Comentário', comunidade: 'Comunidade' };
+
+/* Seu Ritmo (app novo): números do uso, Simples × Completo e o que está publicado na parte social */
+function SeuRitmoTab({ data, act, canModerate }: { data: any; act: Act; canModerate: boolean }) {
+  if (!data) return <p className="text-sm text-slate-400">Não foi possível carregar o Seu Ritmo. Ele precisa do banco de dados configurado.</p>;
+  const n = data.numeros;
+  const remover = (alvo: string, nome: string) => confirm(`Remover “${nome}” do Seu Ritmo? A pessoa deixa de ver e ninguém mais acessa.`) && act({ action: 'sr_moderar_conteudo', alvo, acao: 'remover' });
+  return (
+    <div className="space-y-8">
+      <section>
+        <h2 className="text-sm font-bold text-slate-300 mb-3">Uso do app</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card label="Contas que abriram o Seu Ritmo" value={n.contas} hint={`${n.ativos7} usaram nos últimos 7 dias`} />
+          <Card label="No Simples (grátis)" value={n.simples} tone="text-sky-300" />
+          <Card label="No Completo" value={n.completo} hint="Teste em dia, pagantes, fundadores e admins" tone="text-emerald-300" />
+          <Card label="Conexões de amizade" value={n.conexoes} />
+        </div>
+      </section>
+      <section>
+        <h2 className="text-sm font-bold text-slate-300 mb-3">Parte social (pessoas reais)</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card label="Vitórias em 7 dias" value={n.vitorias7} />
+          <Card label="Comunidades" value={n.comunidades} hint={`${n.topicos7} tópico(s) novos em 7 dias`} />
+          <Card label="Anúncios no Marketplace" value={n.anuncios} />
+          <Card label="Mensagens privadas em 7 dias" value={n.mensagens7} />
+          <Card label="Denúncias abertas" value={n.denunciasAbertas} tone={n.denunciasAbertas ? 'text-amber-300' : ''} hint="Análise na aba Moderação" />
+        </div>
+      </section>
+      <section>
+        <h2 className="font-bold mb-3">Comunidades ({data.comunidades.length})</h2>
+        <Table>
+          <Thead cols={['Comunidade', 'Dono', 'Membros', 'Tópicos', 'Criada em', canModerate ? 'Ações' : '']} />
+          <tbody>
+            {data.comunidades.length === 0 && <Empty cols={6} text="Nenhuma comunidade criada ainda." />}
+            {data.comunidades.map((c: any) => (
+              <tr key={c.id} className="border-t border-[#30363d]">
+                <td className={td}>{c.nome}<div className="text-[11px] text-slate-500">{c.categoria}</div></td>
+                <td className={td}>{c.dono}<div className="text-[11px] text-slate-500">{c.email}</div></td>
+                <td className={td}>{c.membros}</td>
+                <td className={td}>{c.topicos}</td>
+                <td className={td}>{dateTimeBR(c.criadoEm)}</td>
+                <td className={td}>{canModerate && <button className="text-rose-400 hover:underline" onClick={() => remover(c.id, c.nome)}>Remover</button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </section>
+      <section>
+        <h2 className="font-bold mb-3">Marketplace ({data.anuncios.length})</h2>
+        <Table>
+          <Thead cols={['Anúncio', 'Tipo', 'Preço', 'Quem anunciou', 'Interessados', canModerate ? 'Ações' : '']} />
+          <tbody>
+            {data.anuncios.length === 0 && <Empty cols={6} text="Nenhum anúncio ainda." />}
+            {data.anuncios.map((a: any) => (
+              <tr key={a.id} className="border-t border-[#30363d]">
+                <td className={td}>{a.titulo}<div className="text-[11px] text-slate-500">{dateTimeBR(a.criadoEm)}</div></td>
+                <td className={td}>{({ servico: 'Serviço', produto: 'Produto', empresa: 'Empresa', outros: 'Outros' } as Record<string, string>)[a.tipo] || a.tipo}</td>
+                <td className={td}>{a.preco || '—'}</td>
+                <td className={td}>{a.vendedor}<div className="text-[11px] text-slate-500">{a.email}</div></td>
+                <td className={td}>{a.interessados}</td>
+                <td className={td}>{canModerate && <button className="text-rose-400 hover:underline" onClick={() => remover(a.id, a.titulo)}>Remover</button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </section>
+    </div>
+  );
+}
+
 function ModerationTab({ data, act }: { data: any; act: Act }) {
-  if (!data) return <p className="text-sm text-slate-400">Não foi possível carregar a moderação. O Feed precisa do banco de dados configurado.</p>;
+  if (!data) return <p className="text-sm text-slate-400">Não foi possível carregar a moderação. Ela precisa do banco de dados configurado.</p>;
   const moderate = (r: any, moderation: 'hide' | 'restore' | 'dismiss' | 'delete') => {
     if (moderation === 'delete' && !confirm('Excluir definitivamente este conteúdo?')) return;
     return act({ action: 'moderate_content', targetType: r.targetType, targetId: r.targetId, moderation });
   };
+  const sr = data.seuRitmo;
   return (
     <div className="space-y-8">
+      {sr && (
+        <section>
+          <h2 className="font-bold mb-1">Seu Ritmo — denúncias abertas ({sr.denuncias.length})</h2>
+          <p className="text-xs text-slate-500 mb-3">Juntos, Praça (comunidades), Marketplace e perfis. Quem denunciou acompanha o andamento no app (Eu → Geral → Ajuda e segurança).</p>
+          <div className="space-y-3">
+            {sr.denuncias.length === 0 && <div className="rounded-2xl border border-dashed border-[#30363d] p-6 text-center text-sm text-slate-500">Nenhuma denúncia aberta no Seu Ritmo.</div>}
+            {sr.denuncias.map((d: any) => (
+              <div key={d.id} className="rounded-2xl border border-[#30363d] bg-[#161b22] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                  <span>
+                    {SR_ALVO[d.alvoTipo] || d.alvoTipo} · {d.alvoRotulo || d.alvoId} · <b className={d.status === 'em análise' ? 'text-sky-300' : 'text-amber-300'}>{d.status}</b>
+                    {d.removido ? <b className="text-rose-300"> · removido</b> : null}
+                  </span>
+                  <span>{dateTimeBR(d.criadoEm)}</span>
+                </div>
+                <p className="mt-2 text-sm"><b>Motivo:</b> {d.motivo}{d.detalhe ? ` — ${d.detalhe}` : ''}</p>
+                {d.conteudo && <p className="mt-2 text-sm whitespace-pre-wrap break-words rounded-xl bg-[#0d1117] p-3">{d.conteudo}</p>}
+                {d.foto && <img src={d.foto} alt="Foto denunciada" className="mt-2 max-h-64 rounded-xl border border-[#30363d]" />}
+                <p className="mt-1 text-xs text-slate-500">
+                  Denunciado por {d.denunciante}
+                  {d.alvo ? ` · Autor: ${d.alvo.nome} · ${d.alvo.email}${d.alvo.silenciado ? ' · silenciado' : ''}` : ''}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3 text-sm">
+                  {d.alvoId && !/^u\d+$/.test(d.alvoId) && (
+                    d.removido
+                      ? <button className="text-emerald-400 hover:underline" onClick={() => act({ action: 'sr_moderar_conteudo', alvo: d.alvoId, acao: 'restaurar' })}>Restaurar conteúdo</button>
+                      : <button className="text-rose-400 hover:underline" onClick={() => confirm('Remover este conteúdo do Seu Ritmo?') && act({ action: 'sr_moderar_conteudo', alvo: d.alvoId, acao: 'remover' })}>Remover conteúdo</button>
+                  )}
+                  {d.alvo && (
+                    <button className="text-sky-300 hover:underline" onClick={() => act({ action: 'set_user_muted', targetUserId: d.alvo.id, muted: !d.alvo.silenciado })}>
+                      {d.alvo.silenciado ? 'Liberar autor' : 'Silenciar autor'}
+                    </button>
+                  )}
+                  {d.status !== 'em análise' && <button className="text-slate-300 hover:underline" onClick={() => act({ action: 'sr_denuncia', id: d.id, status: 'em análise' })}>Marcar em análise</button>}
+                  <button className="text-emerald-300 hover:underline" onClick={() => act({ action: 'sr_denuncia', id: d.id, status: 'resolvida', acao: d.removido ? 'conteúdo removido' : 'analisada' })}>Resolver</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section>
-        <h2 className="font-bold mb-1">Denúncias abertas ({data.reports.length})</h2>
+        <h2 className="font-bold mb-1">Feed antigo — denúncias abertas ({data.reports.length})</h2>
         <p className="text-xs text-slate-500 mb-3">Quando 3 pessoas diferentes denunciam, o conteúdo é escondido automaticamente até a sua análise.</p>
         <div className="space-y-3">
           {data.reports.length === 0 && <div className="rounded-2xl border border-dashed border-[#30363d] p-6 text-center text-sm text-slate-500">Nenhuma denúncia aberta.</div>}

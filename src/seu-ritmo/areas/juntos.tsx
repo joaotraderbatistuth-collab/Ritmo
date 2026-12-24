@@ -1,4 +1,6 @@
 /* Aba Juntos — Vitórias, Desafios e Jogos. No Simples, Vitórias abre e Desafios/Jogos aparecem bloqueados como versão paga, sem sumir (20/12/2026). */
+import { api, type PessoaEncontrada } from "../api";
+import { contaReal } from "./conta-real";
 import { myInitials, myPhoto, BotaoAdicionarTopo, HabitIcon, TextoBloqueado, TabHero, Toggle } from "./compartilhado";
 import { ICON_OPTIONS, type IconKey } from "./habitos-tipos";
 import { FriendCard, OwnPostCard, fileToPhotoDataUrl, PeopleChip } from "./juntos-pessoas";
@@ -150,9 +152,10 @@ export function Juntos({
   /* adicionar pessoa */
   const [addOpen, setAddOpen] = useState(false);
   const [newPersonName, setNewPersonName] = useState("");
-  const [newPersonInterests, setNewPersonInterests] = useState<string[]>([]);
-  const [newPersonOtherInterest, setNewPersonOtherInterest] = useState("");
   const [addError, setAddError] = useState<string | null>(null);
+  /* aplicativo real: procurar quem já está no Seu Ritmo */
+  const [buscando, setBuscando] = useState(false);
+  const [encontradas, setEncontradas] = useState<PessoaEncontrada[] | null>(null);
 
   const doneFriends = state.friends.filter((f) => f.doneToday !== false);
   /* parabéns pendente é só de quem já fez hoje; quem ainda não fez
@@ -279,57 +282,91 @@ export function Juntos({
     setJustPublished(title);
   }
 
-  function addPerson() {
+  /* aplicativo real: "Adicionar pessoas" procura quem já tem conta
+     pelo nome e manda o pedido de conexão; quem ainda não tem o app
+     recebe o convite pelo link (Convidar) */
+  async function addPerson() {
     const name = newPersonName.trim();
-    if (!name) {
-      setAddError("Escreva o nome da pessoa para adicionar.");
+    if (name.length < 2) {
+      setAddError("Escreva pelo menos duas letras do nome da pessoa.");
       return;
     }
-    const parts = name.split(/\s+/);
-    const initials = ((parts[0]?.charAt(0) ?? "") + (parts[1]?.charAt(0) ?? "")).toUpperCase();
-    const colors = ["#00c9a7", "#5b8a72", "#4a7fb8", "#b85b7f", "#b89a4a", "#7a5bb8", "#4a8a8a"];
-    const friend: Friend = {
-      id: `pessoa-${Date.now()}`,
-      name,
-      initials: initials || "?",
-      color: colors[state.friends.length % colors.length] ?? "#00c9a7",
-      action: "Ainda não fez hoje",
-      detail: "acabou de entrar na sua lista",
-      icon: "meditate",
-      streak: 0,
-      since: "desde hoje",
-      phrase: "Bem-vindo! Um passo de cada vez.",
-      points: 0,
-      cheered: false,
-      close: true,
-      doneToday: false,
-      whenLabel: "ainda hoje",
-      minutesAgo: 999,
-      received: [],
-      goals: [],
-      recentWins: [],
-      interests: [
-        ...newPersonInterests,
-        ...(newPersonOtherInterest.trim() ? [newPersonOtherInterest.trim()] : []),
-      ],
-      compliments: {},
-      myCompliments: [],
-      testimonials: [],
-    };
+    setAddError(null);
+    setBuscando(true);
+    try {
+      const r = await api.buscarPessoas(name);
+      setEncontradas(r.pessoas);
+      if (r.pessoas.length === 0) {
+        setAddError("Ninguém com esse nome no Seu Ritmo ainda. Mande o convite para a pessoa entrar.");
+      }
+    } catch {
+      setAddError("Não consegui procurar agora. Tente de novo em instantes.");
+    } finally {
+      setBuscando(false);
+    }
+  }
+
+  function conectarCom(p: PessoaEncontrada) {
+    const existente = state.friends.find((f) => f.id === p.id);
+    const friend: Friend = existente
+      ? { ...existente, connectionRequested: !existente.connected }
+      : {
+          id: p.id,
+          name: p.name,
+          initials: p.initials,
+          color: p.color,
+          action: "Ainda não fez hoje",
+          detail: "pedido de conexão enviado",
+          icon: "sun",
+          streak: 0,
+          since: "desde hoje",
+          phrase: "Bora? Um passo de cada vez.",
+          points: 0,
+          cheered: false,
+          close: false,
+          doneToday: false,
+          whenLabel: "ainda hoje",
+          minutesAgo: 999,
+          received: [],
+          goals: [],
+          recentWins: [],
+          interests: p.interests,
+          compliments: {},
+          myCompliments: [],
+          testimonials: [],
+          connectionRequested: true,
+        };
     setState({
       ...state,
-      friends: [...state.friends, friend],
-      invitedFriends: state.invitedFriends + 1,
+      friends: existente
+        ? state.friends.map((f) => (f.id === p.id ? friend : f))
+        : [...state.friends, friend],
+      invitedFriends: state.invitedFriends + (existente ? 0 : 1),
     });
+    setJustAdded(p.name);
+    setEncontradas(null);
     setNewPersonName("");
-    setNewPersonInterests([]);
-    setNewPersonOtherInterest("");
-    setAddError(null);
     setAddOpen(false);
     clearFilters();
-    setQuickFilter("proximos");
-    setJustAdded(name.split(" ")[0] ?? name);
+    setQuickFilter("todos");
   }
+
+  async function convidar() {
+    const codigo = contaReal().codigoIndicacao;
+    const link = `${window.location.origin}/login?modo=cadastro${codigo ? `&ref=${encodeURIComponent(codigo)}` : ""}`;
+    const texto = `Vem pro Seu Ritmo comigo: a gente se incentiva a manter os hábitos. ${link}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Seu Ritmo", text: texto, url: link });
+        return;
+      }
+      await navigator.clipboard.writeText(texto);
+      setAddError("Convite copiado. Cole no WhatsApp ou onde quiser.");
+    } catch {
+      // a pessoa cancelou o compartilhamento
+    }
+  }
+
 
   const quickOptions: { key: PeopleQuickFilter; label: string; count: number }[] = [
     { key: "todos", label: "Todos", count: state.friends.length },
@@ -436,13 +473,13 @@ export function Juntos({
         <section aria-label="Adicionar pessoa" className="anim-rise mt-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-4 py-4">
           <h2 className="text-lg font-extrabold" style={{ fontFamily: "var(--font-display)" }}>Adicionar pessoa</h2>
           <p className="mt-1 text-sm text-[var(--dim)]">
-            Um convite simples: a pessoa entra como amiga próxima e as conquistas dela aparecem aqui.
+            Procure pelo nome quem já usa o Seu Ritmo e mande o pedido de conexão. Quando a pessoa aceitar, as vitórias dela aparecem aqui.
           </p>
           <form
             className="mt-3 flex items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              addPerson();
+              void addPerson();
             }}
           >
             <label htmlFor="nova-pessoa" className="sr-only">Nome da pessoa</label>
@@ -457,50 +494,59 @@ export function Juntos({
             />
             <button
               type="submit"
-              aria-label="Adicionar pessoa à minha lista"
+              disabled={buscando}
+              aria-label="Procurar a pessoa pelo nome"
               className="shrink-0 rounded-full bg-[var(--accent)] px-4 py-3 text-base font-bold text-[var(--on-accent)]"
             >
-              Adicionar
+              {buscando ? "Procurando…" : "Procurar"}
             </button>
           </form>
-          <p className="mt-4 text-base font-semibold">Interesses dela</p>
-          <p className="mt-0.5 text-sm text-[var(--dim)]">
-            Conexão por hábitos saudáveis: aparecem no perfil e no filtro de pessoas.
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Interesses da pessoa nova">
-            {PERSON_INTERESTS.map((interest) => {
-              const InterestIcon = interest.icon;
-              const active = newPersonInterests.includes(interest.label);
-              return (
-                <PeopleChip
-                  key={interest.label}
-                  active={active}
-                  ariaLabel={`${active ? "Remover" : "Adicionar"} interesse: ${interest.label}`}
-                  onClick={() =>
-                    setNewPersonInterests((current) =>
-                      active
-                        ? current.filter((label) => label !== interest.label)
-                        : [...current, interest.label],
-                    )
-                  }
-                >
-                  <InterestIcon size={16} aria-hidden /> {interest.label}
-                </PeopleChip>
-              );
-            })}
-          </div>
-          <label htmlFor="nova-pessoa-outro-interesse" className="mt-3 block text-sm font-semibold">
-            Outro interesse
-          </label>
-          <input
-            id="nova-pessoa-outro-interesse"
-            value={newPersonOtherInterest}
-            onChange={(e) => setNewPersonOtherInterest(e.target.value)}
-            maxLength={40}
-            placeholder="Ex.: caminhada, meditação, escrita…"
-            autoComplete="off"
-            className="mt-1.5 w-full rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-base outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)]"
-          />
+          {encontradas && encontradas.length > 0 && (
+            <ul className="mt-3 flex flex-col gap-2" aria-label="Pessoas encontradas">
+              {encontradas.map((p) => {
+                const ja = state.friends.find((f) => f.id === p.id);
+                return (
+                  <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] px-3 py-2.5">
+                    {p.photo ? (
+                      <img src={p.photo} alt="" aria-hidden className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                    ) : (
+                      <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white" style={{ background: p.color }}>
+                        {p.initials}
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-base font-bold">{p.name}</span>
+                      {p.interests.length > 0 && (
+                        <span className="block truncate text-sm text-[var(--dim)]">{p.interests.join(" · ")}</span>
+                      )}
+                    </span>
+                    {ja?.connected ? (
+                      <span className="shrink-0 text-sm font-semibold text-[var(--green)]">Conectados</span>
+                    ) : ja?.connectionRequested ? (
+                      <span className="shrink-0 text-sm font-semibold text-[var(--accent)]">Pedido enviado</span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => conectarCom(p)}
+                        aria-label={`Conectar com ${p.name}: envia o pedido de conexão`}
+                        className="flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-4 text-sm font-bold text-[var(--on-accent)]"
+                      >
+                        <UserPlus size={16} aria-hidden /> {(ja as { pedidoRecebido?: boolean } | undefined)?.pedidoRecebido ? "Aceitar" : "Conectar"}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <button
+            type="button"
+            onClick={() => void convidar()}
+            aria-label="Convidar alguém que ainda não usa o Seu Ritmo: compartilha o link de cadastro"
+            className="mt-3 flex min-h-11 items-center gap-2 rounded-full bg-[var(--surface-2)] px-4 text-base font-semibold text-[var(--accent)]"
+          >
+            <Share2 size={16} aria-hidden /> Convidar quem ainda não tem o app
+          </button>
           {addError && (
             <p role="alert" className="mt-2 text-sm font-medium text-[var(--danger)]">{addError}</p>
           )}
@@ -510,7 +556,7 @@ export function Juntos({
       {justAdded && (
         <div role="status" className="anim-pop mt-4 flex items-center justify-between gap-3 rounded-3xl bg-[var(--green-soft)] px-4 py-3.5">
           <p className="text-base font-medium text-[var(--green)]">
-            {justAdded} entrou na sua lista de amigos próximos.
+            {justAdded} recebeu seu pedido de conexão. Quando aceitar, vocês se incentivam aqui.
           </p>
           <button
             type="button"

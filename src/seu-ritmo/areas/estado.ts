@@ -400,6 +400,10 @@ export interface SimState {
      eu enviei, com andamento — ver areas/seguranca.tsx */
   blockedPeople?: string[];
   safetyReports?: SafetyReport[];
+  /* aplicativo real: nome, iniciais, cor e foto de quem aparece em
+     comunidade, anúncio ou mensagem sem ser conexão — vem do
+     servidor a cada sincronização (areas/social-ponte.ts) */
+  pessoasPublicas?: Record<string, { name: string; initials: string; color: string; photo?: string | null }>;
   settings: {
     /* começa no Simples; estado antigo sem o campo também abre
        no Simples, e a escolha fica salva ao alternar no topo */

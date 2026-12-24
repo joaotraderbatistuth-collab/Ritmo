@@ -291,7 +291,8 @@ export function CheerControls({
             onClick={() => onConnect(friend.id)}
             className="flex h-11 shrink-0 items-center gap-1 rounded-full px-2 text-sm font-semibold text-[var(--dim)]"
           >
-            <UserPlus size={16} className={compact ? "text-[var(--green)]" : undefined} aria-hidden /> Conectar
+            <UserPlus size={16} className={compact ? "text-[var(--green)]" : undefined} aria-hidden />{" "}
+            {(friend as { pedidoRecebido?: boolean }).pedidoRecebido ? "Aceitar" : "Conectar"}
           </button>
         ))}
       {detailsToggle}

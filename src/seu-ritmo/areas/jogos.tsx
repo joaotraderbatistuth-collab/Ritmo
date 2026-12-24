@@ -3,6 +3,7 @@
    da simulação; no aplicativo real vira conteúdo versionado no
    servidor (`quiz_duels`). */
 import { TUTORIAL_JOGOS } from "./tutoriais";
+import { quizPoints } from "./jogos-regras";
 import {
 forumSubjectStyle
 } from "./categorias";
@@ -56,6 +57,8 @@ export interface QuizQuestion {
 }
 
 export interface QuizChallenge {
+  /* aplicativo real: pontos do resultado já creditados */
+  resultadoAplicado?: boolean;
   id: string;
   theme: string;
   mode: QuizMode;
@@ -283,18 +286,28 @@ export function JogosSection({
     const myScore = challenge.questions.filter(
       (q, i) => answers[i] === q.correctIndex,
     ).length;
-    /* nesta simulação a pessoa desafiada responde ao final */
-    const base =
-      challenge.difficulty === "facil" ? 2 : challenge.difficulty === "medio" ? 2 : 1;
-    const opponentScore = Math.min(
-      challenge.questions.length,
-      base + (quizHash(challenge.id) % 3),
-    );
+    /* aplicativo real: a pessoa desafiada responde no aparelho
+       dela; o placar dela chega pelo servidor. Sem ele ainda, o
+       resultado e os pontos entram quando os dois tiverem jogado
+       (areas/social-ponte.ts) */
+    const opponentScore = challenge.opponentScore;
+    const first = challenge.opponentName.split(" ")[0];
+    if (opponentScore === null) {
+      setState({
+        ...state,
+        quizChallenges: (state.quizChallenges ?? []).map((c) =>
+          c.id === challengeId
+            ? { ...c, myAnswers: answers, myScore, status: "concluido" as const }
+            : c,
+        ),
+      });
+      setPlayingId(null);
+      setNotice(`Você fez ${myScore}. Placar enviado: quando ${first} jogar, o resultado e os pontos aparecem aqui.`);
+      return;
+    }
     const won = myScore > opponentScore;
     const tied = myScore === opponentScore;
-    const pointsWon =
-      (won ? 20 + myScore * 2 : tied ? 10 : 0) *
-      (challenge.mode === "relampago" ? 2 : 1);
+    const pointsWon = quizPoints(myScore, opponentScore, challenge.mode === "relampago");
     setState({
       ...state,
       points: state.points + pointsWon,
@@ -307,6 +320,7 @@ export function JogosSection({
               myScore,
               opponentScore,
               pointsWon,
+              resultadoAplicado: true,
               status: "concluido" as const,
             }
           : c,
@@ -315,10 +329,10 @@ export function JogosSection({
     setPlayingId(null);
     setNotice(
       won
-        ? `Você venceu ${challenge.opponentName.split(" ")[0]} por ${myScore} a ${opponentScore} e levou +${pointsWon} pontos!`
+        ? `Você venceu ${first} por ${myScore} a ${opponentScore} e levou +${pointsWon} pontos!`
         : tied
           ? `Empate em ${myScore} a ${opponentScore}. Vocês dividem o prêmio: +${pointsWon} pontos para você.`
-          : `${challenge.opponentName.split(" ")[0]} venceu por ${opponentScore} a ${myScore}. Peça a revanche!`,
+          : `${first} venceu por ${opponentScore} a ${myScore}. Peça a revanche!`,
     );
   }
 
@@ -670,8 +684,9 @@ export function JogosSection({
                   </p>
                   {challenge.status === "concluido" ? (
                     <p className="mt-1 text-base text-[var(--dim)]">
-                      Placar: você {challenge.myScore} × {challenge.opponentScore}{" "}
-                      {challenge.opponentName.split(" ")[0]}
+                      {challenge.opponentScore === null
+                        ? `Você fez ${challenge.myScore} · esperando ${challenge.opponentName.split(" ")[0]} jogar`
+                        : `Placar: você ${challenge.myScore} × ${challenge.opponentScore} ${challenge.opponentName.split(" ")[0]}`}
                       {challenge.pointsWon > 0
                         ? ` · +${challenge.pointsWon} pontos para você`
                         : ""}

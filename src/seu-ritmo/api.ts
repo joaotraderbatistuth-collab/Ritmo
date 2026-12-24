@@ -41,6 +41,17 @@ export interface AssistantChatArgs {
   history?: { from: "me" | "jarvis"; text: string }[];
 }
 
+import type { OpSocial, RespostaSync } from "./areas/social-contrato";
+
+export interface PessoaEncontrada {
+  id: string;
+  name: string;
+  initials: string;
+  color: string;
+  photo: string | null;
+  interests: string[];
+}
+
 export const api = {
   getSimulationState: (_args: Record<string, never>) =>
     chamar<{ data: string | null; version: number }>("/api/seu-ritmo"),
@@ -53,6 +64,10 @@ export const api = {
     chamar<{ ok: boolean }>("/api/seu-ritmo", { action: "reset" }),
   generateGoalPlan: (args: GoalPlanArgs) =>
     chamar<GoalPlanResult>("/api/seu-ritmo-ia", { action: "goal_plan", ...args }),
+  socialSync: (ops: OpSocial[], hoje: string) =>
+    chamar<RespostaSync>("/api/seu-ritmo-social", { action: "sync", ops, hoje }),
+  buscarPessoas: (termo: string) =>
+    chamar<{ pessoas: PessoaEncontrada[] }>("/api/seu-ritmo-social", { action: "buscar", termo }),
   assistantChat: (args: AssistantChatArgs) =>
     chamar<{ reply: string }>("/api/seu-ritmo-ia", { action: "chat", ...args }),
 };
