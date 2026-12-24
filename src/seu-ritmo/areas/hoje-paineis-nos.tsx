@@ -7,7 +7,7 @@ import { freezesBreakdownLabel, streakFreezesLeft } from "./congelamentos";
 import { activeChallenges, claimableChallenges, myChallengeWins } from "./desafios-regras";
 import { areaListMode, type AreaViewMode, type ListViewArea, type SimState } from "./estado";
 import { taggedItemCount } from "./etiquetas";
-import { affiliateCode } from "./eu-resumos";
+import { AFILIADOS_REGRA, affiliateCode } from "./eu-resumos";
 import { monthCategorySpending, recurringDueText, upcomingRecurring, type FinanceTotals } from "./financas-regras";
 import { formatBrazilianReal, formatClock, formatDurationShort, formatKm, formatSignedBrazilianReal, sessionCountLabel } from "./formatacao";
 import { flameName, type PlantLevel } from "./gamificacao";
@@ -854,8 +854,8 @@ export function montarNosDosPaineis({ onGoCalendar, onGoHabits, onGoTarefas, onG
     afiliados: (
       <HomeCardWidget icon={UserPlus} label="Afiliados" color="var(--gold)"
         value="R$ 0/mês"
-        sub={state.affiliateJoined ? `seu código é ${affiliateCode(state)}` : "indique e ganhe até 40% · exemplo: R$ 120/mês"}
-        aria={state.affiliateJoined ? `Programa de afiliados: você já entrou, seu código é ${affiliateCode(state)}, ganho hoje zero. Abrir o programa.` : "Programa de afiliados: ganho hoje zero, você ainda não entrou. Indique e ganhe 40% no primeiro nível. Abrir o programa."}
+        sub={state.affiliateJoined ? `seu código é ${affiliateCode(state)}` : `indique e ganhe ${AFILIADOS_REGRA.split(",")[0]}`}
+        aria={state.affiliateJoined ? `Programa de afiliados: você já entrou, seu código é ${affiliateCode(state)}, ganho hoje zero. Abrir o programa.` : `Programa de afiliados: indique e ganhe ${AFILIADOS_REGRA}. Abrir o programa.`}
         onClick={onGoAfiliados} />
     ),
     "resumo-semana": (

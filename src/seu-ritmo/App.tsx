@@ -55,8 +55,11 @@ import { contaReal } from "./areas/conta-real";
 /* aplicativo real: sem nome escolhido na Personalização, vale o nome
    do cadastro (é ele que aparece para as outras pessoas) */
 function comNomeDaConta(s: SimState): SimState {
-  if (s.settings.displayName.trim() || !contaReal().nome) return s;
-  return { ...s, settings: { ...s.settings, displayName: contaReal().nome.slice(0, 40) } };
+  /* o programa de afiliados já está aberto para toda conta: o código
+     de indicação é o da conta, sem "entrar na prévia" */
+  const base = s.affiliateJoined ? s : { ...s, affiliateJoined: true };
+  if (base.settings.displayName.trim() || !contaReal().nome) return base;
+  return { ...base, settings: { ...base.settings, displayName: contaReal().nome.slice(0, 40) } };
 }
 
 import {

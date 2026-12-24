@@ -19,6 +19,7 @@
    PreviaBloqueadaHost uma vez. No aplicativo real, esta peça
    vira a tela de venda/demonstração de cada módulo pago, com
    os mesmos exemplos simulados e sem endpoint próprio. */
+import { AFILIADOS_REGRA } from "./eu-resumos";
 import { Activity, Award, Bot, CalendarDays, Check, Coins, Crosshair, Gamepad2, Grid2x2, LayoutGrid, Lock, Medal, Moon, Play, Plus, Sparkles, Sprout, Store, Tag, Target, Timer, Trophy, UserPlus, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -144,7 +145,7 @@ const PREVIEWS: Record<PreviaBloqueadaId, PreviaInfo> = {
     title: "Programa de afiliados",
     icon: UserPlus,
     color: "var(--gold)",
-    base: "Indicar o Seu Ritmo e ganhar comissão em três níveis: 40% de quem você indica, 10% do nível seguinte e 5% do terceiro.",
+    base: `Indicar o Seu Ritmo e ganhar comissão recorrente: ${AFILIADOS_REGRA}.`,
     fazer: ["Compartilhar seu código de indicação", "Acompanhar quem entrou e quanto rendeu", "Ver a rede crescer nível a nível"],
     possibilidades: ["Renda recorrente indicando quem você já conhece"],
     convite: "Arraste quantas pessoas entrariam pelo seu código:",

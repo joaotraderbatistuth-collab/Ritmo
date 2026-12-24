@@ -1,6 +1,6 @@
 /* Parte social real — quando sincronizar (o "o quê" mora em
    areas/social-ponte.ts). Roda ao abrir, logo depois de cada
-   mudança no estado, a cada 25 segundos com o app na tela e ao
+   mudança no estado, a cada 30 segundos com o app na tela e ao
    voltar para ele. Uma sincronização por vez; o que a pessoa fizer
    durante o envio vai na próxima volta. Sem internet, tenta de novo
    depois, sem perder nada (criar é idempotente no servidor). */
@@ -27,6 +27,8 @@ export function useSocialReal({ state, stateRef, setState, commit, showSimNotice
   const pendenteRef = useRef(false);
   const falhasRef = useRef(0);
   const avisadoSilencioRef = useRef(false);
+  /* impressão digital da última visão social recebida */
+  const hashRef = useRef<string | undefined>(undefined);
 
   async function sincronizar() {
     if (emVooRef.current) {
@@ -44,9 +46,12 @@ export function useSocialReal({ state, stateRef, setState, commit, showSimNotice
         const perfil = assinaturaPerfil(enviado, contaReal().nome);
         const perfilTexto = JSON.stringify(perfil);
         if (perfilTexto !== perfilRef.current) ops.unshift(perfil);
-        const resposta = await api.socialSync(ops, enviado.simDate);
+        /* só pede "nada mudou?" quando já existe base e não há nada a enviar */
+        const resposta = await api.socialSync(ops, enviado.simDate, baseRef.current && ops.length === 0 ? hashRef.current : undefined);
         perfilRef.current = perfilTexto;
         falhasRef.current = 0;
+        if (resposta.igual) continue;
+        hashRef.current = resposta.hash;
 
         const agora = stateRef.current;
         /* a pessoa mexeu enquanto enviava: manda isso primeiro, sem
@@ -109,7 +114,7 @@ export function useSocialReal({ state, stateRef, setState, commit, showSimNotice
     void sincronizarRef.current();
     const id = window.setInterval(() => {
       if (document.visibilityState === "visible") void sincronizarRef.current();
-    }, 25_000);
+    }, 30_000);
     const onVisible = () => {
       if (document.visibilityState === "visible") void sincronizarRef.current();
     };

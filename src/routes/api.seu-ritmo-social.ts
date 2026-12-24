@@ -34,7 +34,8 @@ export const Route = createFileRoute('/api/seu-ritmo-social')({
           // "hoje" é o dia da pessoa (fuso dela); aceita no máximo 1 dia de diferença do Brasil
           const hoje = typeof body.hoje === 'string' && DIA.test(body.hoje) ? body.hoje : hojeBrasil();
           const ops = Array.isArray(body.ops) ? body.ops.filter((o: any) => o && typeof o.t === 'string') : [];
-          const r = await sincronizarSocial(payload.userId, ops, hoje);
+          const hashAnterior = typeof body.hash === 'string' ? body.hash.slice(0, 40) : undefined;
+          const r = await sincronizarSocial(payload.userId, ops, hoje, hashAnterior);
           if (!r) return Response.json({ error: 'A parte social precisa do banco de dados.' }, { status: 503 });
           return Response.json(r);
         }

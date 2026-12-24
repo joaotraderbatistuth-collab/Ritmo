@@ -1,4 +1,5 @@
 /* Ferramentas → menu (grade/linhas de ferramentas): tela inicial da aba, com a ordem que a pessoa organizou, bloqueios do Simples e baús. Submódulo extraído de ferramentas.tsx em 20/12/2026 (fatiamento aprovado pelo Maurício), com o conteúdo idêntico — só mudou de arquivo; quem orquestra estado e navegação continua sendo Ferramentas, que passa dados e callbacks por props. No aplicativo real, esta tela lê o resumo de cada módulo (saldo, urgentes, foco) da API do módulo dono, sem escrever na tabela de outro. */
+import { AFILIADOS_REGRA } from "./eu-resumos";
 import { TabHero } from "./compartilhado";
 import { POR_QUE_FAZER } from "./por-que-fazer";
 import { abrirPreviaBloqueada, previaPorNome } from "./previa-bloqueada";
@@ -186,8 +187,8 @@ export function FerramentasMenu({ state, onOpenAssistant, totals, setView, today
         icon: UserPlus,
         info: "Indique pessoas e ganhe em até três níveis",
         aria: state.affiliateJoined
-          ? "Abrir o Programa de afiliados. Você já entrou; indique e ganhe 40% no primeiro nível, 10% no segundo e 5% no terceiro."
-          : "Abrir o Programa de afiliados. Indique pessoas e ganhe 40% no primeiro nível, 10% no segundo e 5% no terceiro.",
+          ? `Abrir o Programa de afiliados. Indique e ganhe ${AFILIADOS_REGRA}.`
+          : `Abrir o Programa de afiliados. Indique pessoas e ganhe ${AFILIADOS_REGRA}.`,
         onClick: onGoAfiliados,
       },
     ];

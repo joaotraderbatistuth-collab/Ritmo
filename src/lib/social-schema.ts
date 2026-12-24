@@ -263,4 +263,13 @@ export const SOCIAL_SCHEMA_STATEMENTS: string[] = [
     UNIQUE ("criador", "chave"),
     CHECK ("tipo" IN ('quiz', 'vm'))
   )`,
+
+  // índices das buscas de cada sincronização (quem me pediu, parabéns da vitória, minhas comunidades...)
+  `CREATE INDEX IF NOT EXISTS "sr_conexoes_b" ON "sr_conexoes" ("user_b")`,
+  `CREATE INDEX IF NOT EXISTS "sr_incentivos_vitoria" ON "sr_incentivos" ("vitoria_id")`,
+  `CREATE INDEX IF NOT EXISTS "sr_membros_user" ON "sr_membros" ("user_id")`,
+  `CREATE INDEX IF NOT EXISTS "sr_depoimentos_para" ON "sr_depoimentos" ("para_user")`,
+  `CREATE INDEX IF NOT EXISTS "sr_desafio_part_user" ON "sr_desafio_participantes" ("user_id")`,
+  `CREATE INDEX IF NOT EXISTS "sr_duelos_oponente" ON "sr_duelos" ("oponente", "criado_em")`,
+  `CREATE INDEX IF NOT EXISTS "sr_anuncios_recentes" ON "sr_anuncios" ("atualizado_em") WHERE "removido_em" IS NULL`,
 ];

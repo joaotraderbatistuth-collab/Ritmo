@@ -1,6 +1,6 @@
 /* Aba Juntos — Vitórias, Desafios e Jogos. No Simples, Vitórias abre e Desafios/Jogos aparecem bloqueados como versão paga, sem sumir (20/12/2026). */
 import { api, type PessoaEncontrada } from "../api";
-import { contaReal } from "./conta-real";
+import { linkDeIndicacao } from "./eu-resumos";
 import { myInitials, myPhoto, BotaoAdicionarTopo, HabitIcon, TextoBloqueado, TabHero, Toggle } from "./compartilhado";
 import { ICON_OPTIONS, type IconKey } from "./habitos-tipos";
 import { FriendCard, OwnPostCard, fileToPhotoDataUrl, PeopleChip } from "./juntos-pessoas";
@@ -352,8 +352,7 @@ export function Juntos({
   }
 
   async function convidar() {
-    const codigo = contaReal().codigoIndicacao;
-    const link = `${window.location.origin}/login?modo=cadastro${codigo ? `&ref=${encodeURIComponent(codigo)}` : ""}`;
+    const link = linkDeIndicacao();
     const texto = `Vem pro Seu Ritmo comigo: a gente se incentiva a manter os hábitos. ${link}`;
     try {
       if (navigator.share) {

@@ -64,8 +64,8 @@ export const api = {
     chamar<{ ok: boolean }>("/api/seu-ritmo", { action: "reset" }),
   generateGoalPlan: (args: GoalPlanArgs) =>
     chamar<GoalPlanResult>("/api/seu-ritmo-ia", { action: "goal_plan", ...args }),
-  socialSync: (ops: OpSocial[], hoje: string) =>
-    chamar<RespostaSync>("/api/seu-ritmo-social", { action: "sync", ops, hoje }),
+  socialSync: (ops: OpSocial[], hoje: string, hash?: string) =>
+    chamar<RespostaSync>("/api/seu-ritmo-social", { action: "sync", ops, hoje, hash }),
   buscarPessoas: (termo: string) =>
     chamar<{ pessoas: PessoaEncontrada[] }>("/api/seu-ritmo-social", { action: "buscar", termo }),
   assistantChat: (args: AssistantChatArgs) =>

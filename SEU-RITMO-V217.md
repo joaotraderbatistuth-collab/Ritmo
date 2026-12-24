@@ -36,44 +36,40 @@ as do protótipo; só mudou o que era do ambiente Muse ou da simulação.
 
 ## Para publicar
 
-1. Nada de migração nova: a tabela `app_states` é criada sozinha por `schema-sync.ts`.
-2. Opcional: `ANTHROPIC_API_KEY` nas variáveis da Netlify liga o assistente e o plano da meta
-   com IA. Sem ela, o plano sai por regra fixa e o assistente responde com os dados do aparelho.
-3. Push na `main` → deploy automático.
+1. Nada de migração nova. As tabelas `app_states` e `sr_*`, e os índices, são criados sozinhos pelo `schema-sync.ts`
+   (só `CREATE ... IF NOT EXISTS`). Nenhuma tabela existente é alterada.
+2. O cache do app instalado no celular subiu para `ritmo-v14`: quem já tem o app recebe a versão nova.
+3. Opcional: `ANTHROPIC_API_KEY` nas variáveis da Netlify liga o assistente e o plano da meta com IA.
+4. Push na `main` → deploy automático.
 
-## Parte social de verdade (segunda leva)
+## Conferência geral (24/12/2026)
 
-Juntos, Praça, Marketplace, mensagens privadas, desafios e jogos agora ligam **pessoas reais**:
+Rodada num Postgres local, simulando a produção: primeiro a versão que está no ar (`main`, commit 3790116), com 40 contas
+usando hábitos, tarefas, finanças, Feed e indicações; depois a versão nova por cima do mesmo banco.
 
-| O quê | Como funciona |
-|---|---|
-| Conexões | "Adicionar pessoas" procura pelo nome quem já tem conta e manda o pedido; a outra pessoa aceita no Juntos. "Convidar" compartilha o link de cadastro com o código de indicação. |
-| Vitórias, parabéns, comentários | A vitória compartilhada vai para as conexões; parabéns (um por pessoa), comentários, elogios e depoimentos chegam para quem recebeu. |
-| Praça | Comunidades, membros, tópicos, comentários, curtidas e enquete são de todo mundo. |
-| Marketplace | Anúncios reais; "Tenho interesse" manda mensagem privada automática para quem anunciou. |
-| Mensagens privadas | Entre pessoas reais, com lido/não lido e aviso no celular. |
-| Desafios entre amigos | Quem cria convida as conexões; cada pessoa grava só o próprio progresso, medido no próprio aparelho. |
-| Jogos (quiz e Verdadeiro ou Mito) | O amigo recebe as mesmas perguntas/cartas; os pontos do resultado entram quando os dois jogam. Nada de placar inventado. |
-| Bloquear e denunciar | O bloqueio vale para os dois lados: a pessoa some de tudo e não manda mensagem. A denúncia vai para a fila de moderação do painel. |
-
-Como funciona por dentro: as telas do protótipo não mudaram. `src/seu-ritmo/areas/social-ponte.ts` compara o estado
-com o que o servidor já sabe e manda operações curtas para `/api/seu-ritmo-social`
-(`src/lib/seu-ritmo-social-db.ts`), que confere o dono de tudo pelo login, grava linha por linha
-(`ON CONFLICT` contra duplicação) e devolve a visão social da pessoa. Tabelas `sr_*` em
-`src/lib/social-schema.ts`, criadas sozinhas pelo `schema-sync`. Sincroniza ao abrir, logo depois de cada ação,
-a cada 25 s com o app aberto e ao voltar para ele.
-
-A virada do dia não inventa mais nada sobre os outros: ninguém ganha ponto, aceita conexão ou avança em desafio sozinho.
-
-## Painel administrativo
-
-- Nova aba **Seu Ritmo**: contas no app novo, quantas no Simples e no Completo, quem usou nos últimos 7 dias,
-  conexões, vitórias, comunidades, anúncios, mensagens e denúncias abertas, além das listas de comunidades e anúncios com o botão **Remover**.
-- **Moderação**: fila de denúncias do Seu Ritmo, com o conteúdo denunciado à vista e as ações remover/restaurar conteúdo,
-  silenciar/liberar autor (o silenciado não publica nem manda mensagem), "Marcar em análise" e "Resolver".
-  Quem denunciou vê o andamento no app. O Feed antigo continua logo abaixo.
-- **Números**: a atividade e o uso por recurso agora contam o app novo (Seu Ritmo, Juntos, Praça, Mensagens, Marketplace).
-- No app, admins veem o atalho **Painel administrativo** em Eu → Geral → Assinatura e sessão.
+- **Quem já está lá não perde nada.** A impressão digital (contagem + hash do conteúdo) de todas as tabelas antigas ficou
+  idêntica antes e depois da atualização e depois do teste de carga. As 40 contas entram com a mesma senha e encontram
+  os próprios hábitos, tarefas e finanças no app novo; o app antigo segue em `/app-antigo`.
+- **Comissões, pagamentos, checkout, login e migrações: nenhum arquivo mudou.** O app novo mostra as regras reais do
+  programa (25% no 1º nível, 5%, 3% e 2%, plano de R$ 39,90), lidas do mesmo `commission-plan.ts` do servidor, usa o mesmo
+  link `/?ref=CÓDIGO` e manda para o painel de afiliados de sempre (indicações, comissões, chave Pix e saque).
+- **Rotas:** as 50 rotas (11 páginas e 39 APIs) respondem sem erro 500, com e sem login. Sem login, nenhuma API privada
+  devolve dado. Usuário comum não abre o admin. Operação sobre conteúdo de outra pessoa é ignorada.
+- **Teste vencido:** abre o app novo no Simples grátis. O servidor não deixa forçar o Completo. O app antigo continua
+  exigindo assinatura, como antes.
+- **Celular:** o app (Hoje, Juntos, Praça, Ferramentas e Eu, no Simples e no Completo) e as 15 abas do admin foram
+  conferidos a 360 px e 390 px de largura. Nada vaza para os lados e não há erro de JavaScript.
+- **Carga:** 400 pessoas com o app aberto ao mesmo tempo, em ritmo normal de uso (uma ação a cada 8 a 20 s e sincronização
+  a cada 30 s), num único processo de teste: resposta mediana de 14 a 49 ms, 95% abaixo de 0,9 s, nenhum erro em 6.377
+  requisições. O pior caso (200 pessoas disparando sem pausa) também não teve nenhum erro; o gargalo ali foi o processo
+  único do teste, não o banco. Na Netlify, cada requisição roda em paralelo.
+- **Ajustes que saíram da conferência:**
+  - A sincronização que não traz novidade responde só "nada mudou", com impressão digital, em vez de mandar tudo de novo.
+  - As consultas da sincronização rodam em paralelo, e entraram 7 índices.
+  - A comunidade em que a pessoa não está chega resumida: os tópicos mais novos e poucos comentários.
+  - Mensagem para uma pessoa que não existe recusa com um aviso claro.
+- O limite de vagas de cadastro (`max_accounts`, hoje 50) continua valendo. Novas contas só entram quando vocês abrirem
+  vagas no admin.
 
 ## Ainda não é real (pendências do pacote, seção 1)
 

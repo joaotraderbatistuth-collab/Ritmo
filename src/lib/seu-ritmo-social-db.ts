@@ -6,6 +6,7 @@ import { sql } from 'drizzle-orm';
 import { db } from '../../db/index.js';
 import { checkDb } from './server-db.js';
 import { notifyUser } from './push-server.js';
+import { createHash } from 'node:crypto';
 import type {
   DadosSociais,
   MinhaVitoria,
@@ -469,70 +470,116 @@ export async function dadosSociais(eu: number, hoje: string): Promise<DadosSocia
   const fora = [...bloq];
   const semBloq = (col: string) => (fora.length ? sql`AND ${sql.raw(col)} NOT IN (${sql.join(fora.map((x) => sql`${x}`), sql`, `)})` : sql``);
 
-  const me = (await q(sql`SELECT u.feed_muted FROM users u WHERE u.id = ${eu}`))[0];
-
-  // conexões e pedidos
-  const conexoes = await q(sql`
-    SELECT CASE WHEN user_a = ${eu} THEN user_b ELSE user_a END AS outro, status, pedido_por, COALESCE(aceito_em, criado_em) AS desde
-    FROM sr_conexoes WHERE (user_a = ${eu} OR user_b = ${eu})`);
-  const ids = conexoes.map((c) => Number(c.outro)).filter((id) => !bloq.has(id));
-
-  // perfis de todo mundo que vai aparecer (conexões + autores + vendedores + mensagens)
-  const pessoasIds = new Set<number>(ids);
-
-  // vitórias de hoje das conexões (a mais recente de cada) e minhas
-  const vitoriasHoje = ids.length
-    ? await q(sql`
-        SELECT DISTINCT ON (user_id) id, user_id, titulo, frase, icone, foto, meta_nome, criado_em
-        FROM sr_vitorias WHERE dia = ${hoje} AND removido_em IS NULL AND user_id IN (${sql.join(ids.map((x) => sql`${x}`), sql`, `)})
-        ORDER BY user_id, criado_em DESC`)
-    : [];
-  const recentes = ids.length
-    ? await q(sql`
-        SELECT user_id, titulo FROM (
-          SELECT user_id, titulo, row_number() OVER (PARTITION BY user_id ORDER BY criado_em DESC) AS n
-          FROM sr_vitorias WHERE removido_em IS NULL AND user_id IN (${sql.join(ids.map((x) => sql`${x}`), sql`, `)})
-        ) x WHERE n <= 5`)
-    : [];
-  const vitIds = vitoriasHoje.map((v) => Number(v.id));
-  const incentivos = vitIds.length
-    ? await q(sql`
-        SELECT i.vitoria_id, i.de_user, i.tipo, i.mensagem, COALESCE(NULLIF(p.nome, ''), u.name) AS nome
-        FROM sr_incentivos i JOIN users u ON u.id = i.de_user LEFT JOIN sr_perfis p ON p.user_id = i.de_user
-        WHERE i.vitoria_id IN (${sql.join(vitIds.map((x) => sql`${x}`), sql`, `)}) ORDER BY i.criado_em`)
-    : [];
-  const elogios = ids.length
-    ? await q(sql`SELECT para_user, de_user, tipo FROM sr_elogios WHERE para_user IN (${sql.join(ids.map((x) => sql`${x}`), sql`, `)})`)
-    : [];
-  const depoimentos = ids.length
-    ? await q(sql`
-        SELECT id, para_user, de_user, texto, criado_em FROM sr_depoimentos
-        WHERE removido_em IS NULL AND para_user IN (${sql.join(ids.map((x) => sql`${x}`), sql`, `)}) ${semBloq('de_user')}
-        ORDER BY criado_em DESC LIMIT 300`)
-    : [];
-
-  // comunidades (fórum aberto), com tópicos, comentários, curtidas e enquete
-  const comunidades = await q(sql`
-    SELECT c.* FROM sr_comunidades c WHERE c.removido_em IS NULL ${semBloq('c.dono')}
-    ORDER BY c.criado_em DESC LIMIT 60`);
-  const comIds = comunidades.map((c) => Number(c.id));
   const lst = (xs: number[]) => sql.join(xs.map((x) => sql`${x}`), sql`, `);
-  const membros = comIds.length ? await q(sql`SELECT comunidade_id, user_id FROM sr_membros WHERE comunidade_id IN (${lst(comIds)}) ${semBloq('user_id')}`) : [];
-  const topicos = comIds.length
-    ? await q(sql`
-        SELECT * FROM (
-          SELECT t.*, row_number() OVER (PARTITION BY comunidade_id ORDER BY criado_em DESC) AS n
-          FROM sr_topicos t WHERE removido_em IS NULL AND comunidade_id IN (${lst(comIds)}) ${semBloq('autor')}
-        ) x WHERE n <= 40 ORDER BY criado_em DESC`)
-    : [];
+  const vazio = Promise.resolve([] as any[]);
+
+  // 1ª leva (independentes entre si, em paralelo)
+  const [
+    meRows, conexoes, comunidades, minhasComunidades, anuncios, interesses, mensagens,
+    depoimentosParaMim, elogiosMeus, minhas, meusBloqueios, denuncias, desafios, duelos,
+  ] = await Promise.all([
+    q(sql`SELECT u.feed_muted FROM users u WHERE u.id = ${eu}`),
+    q(sql`
+      SELECT CASE WHEN user_a = ${eu} THEN user_b ELSE user_a END AS outro, status, pedido_por, COALESCE(aceito_em, criado_em) AS desde
+      FROM sr_conexoes WHERE (user_a = ${eu} OR user_b = ${eu})`),
+    q(sql`SELECT c.* FROM sr_comunidades c WHERE c.removido_em IS NULL ${semBloq('c.dono')} ORDER BY c.criado_em DESC LIMIT 60`),
+    q(sql`SELECT comunidade_id FROM sr_membros WHERE user_id = ${eu}`),
+    q(sql`SELECT * FROM sr_anuncios WHERE removido_em IS NULL ${semBloq('vendedor')} ORDER BY atualizado_em DESC LIMIT 200`),
+    q(sql`SELECT anuncio_id FROM sr_interesses WHERE user_id = ${eu}`),
+    q(sql`
+      SELECT * FROM sr_mensagens WHERE (de_user = ${eu} OR para_user = ${eu}) ${semBloq('de_user')} ${semBloq('para_user')}
+      ORDER BY criado_em DESC LIMIT 300`),
+    q(sql`SELECT id, de_user, texto, criado_em FROM sr_depoimentos WHERE para_user = ${eu} AND removido_em IS NULL ${semBloq('de_user')} ORDER BY criado_em DESC LIMIT 50`),
+    q(sql`SELECT tipo, count(*)::int AS n FROM sr_elogios WHERE para_user = ${eu} ${semBloq('de_user')} GROUP BY tipo`),
+    q(sql`SELECT * FROM sr_vitorias WHERE user_id = ${eu} AND dia = ${hoje} AND removido_em IS NULL ORDER BY criado_em`),
+    q(sql`SELECT bloqueado FROM sr_bloqueios WHERE quem = ${eu}`),
+    q(sql`SELECT chave, status FROM sr_denuncias WHERE denunciante = ${eu} ORDER BY criado_em DESC LIMIT 100`),
+    q(sql`
+      SELECT d.* FROM sr_desafios d
+      WHERE d.removido_em IS NULL AND d.criado_em >= now() - interval '60 days'
+        AND EXISTS (SELECT 1 FROM sr_desafio_participantes p WHERE p.desafio_id = d.id AND p.user_id = ${eu})
+      ORDER BY d.criado_em DESC LIMIT 40`),
+    q(sql`
+      SELECT * FROM sr_duelos WHERE (criador = ${eu} OR oponente = ${eu}) AND criado_em >= now() - interval '30 days' ${semBloq('criador')} ${semBloq('oponente')}
+      ORDER BY criado_em DESC LIMIT 60`),
+  ]);
+  const me = meRows[0];
+  const ids = conexoes.map((c) => Number(c.outro)).filter((id) => !bloq.has(id));
+  const pessoasIds = new Set<number>(ids);
+  const comIds = comunidades.map((c) => Number(c.id));
+  /* comunidade em que a pessoa está chega inteira; as outras chegam
+     resumidas (os tópicos mais novos, poucos comentários) — mantém a
+     sincronização leve quando a Praça crescer */
+  const minhasCom = minhasComunidades.map((m) => Number(m.comunidade_id)).filter((id) => comIds.includes(id));
+  const minhasIds = minhas.map((v) => Number(v.id));
+  const desIds = desafios.map((d) => Number(d.id));
+
+  // 2ª leva (depende da 1ª)
+  const [vitoriasHoje, recentes, elogios, depoimentos, membros, topicos, enquetes, votos, incentivosMeus, participantes] = await Promise.all([
+    ids.length
+      ? q(sql`
+          SELECT DISTINCT ON (user_id) id, user_id, titulo, frase, icone, foto, meta_nome, criado_em
+          FROM sr_vitorias WHERE dia = ${hoje} AND removido_em IS NULL AND user_id IN (${lst(ids)})
+          ORDER BY user_id, criado_em DESC`)
+      : vazio,
+    ids.length
+      ? q(sql`
+          SELECT user_id, titulo FROM (
+            SELECT user_id, titulo, row_number() OVER (PARTITION BY user_id ORDER BY criado_em DESC) AS n
+            FROM sr_vitorias WHERE removido_em IS NULL AND user_id IN (${lst(ids)})
+          ) x WHERE n <= 5`)
+      : vazio,
+    ids.length ? q(sql`SELECT para_user, de_user, tipo FROM sr_elogios WHERE para_user IN (${lst(ids)})`) : vazio,
+    ids.length
+      ? q(sql`
+          SELECT id, para_user, de_user, texto, criado_em FROM sr_depoimentos
+          WHERE removido_em IS NULL AND para_user IN (${lst(ids)}) ${semBloq('de_user')}
+          ORDER BY criado_em DESC LIMIT 300`)
+      : vazio,
+    comIds.length ? q(sql`SELECT comunidade_id, user_id FROM sr_membros WHERE comunidade_id IN (${lst(comIds)}) ${semBloq('user_id')}`) : vazio,
+    comIds.length
+      ? q(sql`
+          SELECT * FROM (
+            SELECT t.*, row_number() OVER (PARTITION BY comunidade_id ORDER BY criado_em DESC) AS n
+            FROM sr_topicos t WHERE removido_em IS NULL AND comunidade_id IN (${lst(comIds)}) ${semBloq('autor')}
+          ) x
+          WHERE n <= CASE WHEN comunidade_id IN (${minhasCom.length ? lst(minhasCom) : sql`0`}) THEN 40 ELSE 6 END
+          ORDER BY criado_em DESC`)
+      : vazio,
+    comIds.length ? q(sql`SELECT * FROM sr_enquetes WHERE comunidade_id IN (${lst(comIds)})`) : vazio,
+    comIds.length
+      ? q(sql`SELECT comunidade_id, opcao_id, count(*)::int AS n, bool_or(user_id = ${eu}) AS meu FROM sr_votos WHERE comunidade_id IN (${lst(comIds)}) GROUP BY comunidade_id, opcao_id`)
+      : vazio,
+    minhasIds.length
+      ? q(sql`
+          SELECT i.vitoria_id, i.mensagem, i.tipo, COALESCE(NULLIF(p.nome, ''), u.name) AS nome
+          FROM sr_incentivos i JOIN users u ON u.id = i.de_user LEFT JOIN sr_perfis p ON p.user_id = i.de_user
+          WHERE i.vitoria_id IN (${lst(minhasIds)}) ${semBloq('i.de_user')} ORDER BY i.criado_em`)
+      : vazio,
+    desIds.length ? q(sql`SELECT * FROM sr_desafio_participantes WHERE desafio_id IN (${lst(desIds)}) ${semBloq('user_id')}`) : vazio,
+  ]);
+  const vitIds = vitoriasHoje.map((v) => Number(v.id));
   const topIds = topicos.map((t) => Number(t.id));
-  const comentarios = topIds.length
-    ? await q(sql`
-        SELECT * FROM (
-          SELECT k.*, row_number() OVER (PARTITION BY topico_id ORDER BY criado_em DESC) AS n
-          FROM sr_comentarios k WHERE removido_em IS NULL AND topico_id IN (${lst(topIds)}) ${semBloq('autor')}
-        ) x WHERE n <= 80 ORDER BY criado_em`)
-    : [];
+  const topMeus = topicos.filter((t) => minhasCom.includes(Number(t.comunidade_id))).map((t) => Number(t.id));
+
+  // 3ª leva
+  const [incentivos, comentarios] = await Promise.all([
+    vitIds.length
+      ? q(sql`
+          SELECT i.vitoria_id, i.de_user, i.tipo, i.mensagem, COALESCE(NULLIF(p.nome, ''), u.name) AS nome
+          FROM sr_incentivos i JOIN users u ON u.id = i.de_user LEFT JOIN sr_perfis p ON p.user_id = i.de_user
+          WHERE i.vitoria_id IN (${lst(vitIds)}) ORDER BY i.criado_em`)
+      : vazio,
+    topIds.length
+      ? q(sql`
+          SELECT * FROM (
+            SELECT k.*, row_number() OVER (PARTITION BY topico_id ORDER BY criado_em DESC) AS n
+            FROM sr_comentarios k WHERE removido_em IS NULL AND topico_id IN (${lst(topIds)}) ${semBloq('autor')}
+          ) x
+          WHERE n <= CASE WHEN topico_id IN (${topMeus.length ? lst(topMeus) : sql`0`}) THEN 80 ELSE 3 END
+          ORDER BY criado_em`)
+      : vazio,
+  ]);
   const kIds = comentarios.map((k) => Number(k.id));
   const curtidas = topIds.length || kIds.length
     ? await q(sql`
@@ -541,43 +588,7 @@ export async function dadosSociais(eu: number, hoje: string): Promise<DadosSocia
            OR (alvo_tipo = 'comentario' AND alvo_id IN (${kIds.length ? lst(kIds) : sql`0`}))
         GROUP BY alvo_tipo, alvo_id`)
     : [];
-  const enquetes = comIds.length ? await q(sql`SELECT * FROM sr_enquetes WHERE comunidade_id IN (${lst(comIds)})`) : [];
-  const votos = comIds.length
-    ? await q(sql`SELECT comunidade_id, opcao_id, count(*)::int AS n, bool_or(user_id = ${eu}) AS meu FROM sr_votos WHERE comunidade_id IN (${lst(comIds)}) GROUP BY comunidade_id, opcao_id`)
-    : [];
 
-  // Marketplace
-  const anuncios = await q(sql`SELECT * FROM sr_anuncios WHERE removido_em IS NULL ${semBloq('vendedor')} ORDER BY atualizado_em DESC LIMIT 200`);
-  const interesses = await q(sql`SELECT anuncio_id FROM sr_interesses WHERE user_id = ${eu}`);
-
-  // mensagens privadas
-  const mensagens = await q(sql`
-    SELECT * FROM sr_mensagens WHERE (de_user = ${eu} OR para_user = ${eu}) ${semBloq('de_user')} ${semBloq('para_user')}
-    ORDER BY criado_em DESC LIMIT 300`);
-
-  const depoimentosParaMim = await q(sql`SELECT id, de_user, texto, criado_em FROM sr_depoimentos WHERE para_user = ${eu} AND removido_em IS NULL ${semBloq('de_user')} ORDER BY criado_em DESC LIMIT 50`);
-  const elogiosMeus = await q(sql`SELECT tipo, count(*)::int AS n FROM sr_elogios WHERE para_user = ${eu} ${semBloq('de_user')} GROUP BY tipo`);
-  const minhas = await q(sql`SELECT * FROM sr_vitorias WHERE user_id = ${eu} AND dia = ${hoje} AND removido_em IS NULL ORDER BY criado_em`);
-  const minhasIds = minhas.map((v) => Number(v.id));
-  const incentivosMeus = minhasIds.length
-    ? await q(sql`
-        SELECT i.vitoria_id, i.mensagem, i.tipo, COALESCE(NULLIF(p.nome, ''), u.name) AS nome
-        FROM sr_incentivos i JOIN users u ON u.id = i.de_user LEFT JOIN sr_perfis p ON p.user_id = i.de_user
-        WHERE i.vitoria_id IN (${lst(minhasIds)}) ${semBloq('i.de_user')} ORDER BY i.criado_em`)
-    : [];
-  const meusBloqueios = await q(sql`SELECT bloqueado FROM sr_bloqueios WHERE quem = ${eu}`);
-  const denuncias = await q(sql`SELECT chave, status FROM sr_denuncias WHERE denunciante = ${eu} ORDER BY criado_em DESC LIMIT 100`);
-
-  const desafios = await q(sql`
-    SELECT d.* FROM sr_desafios d
-    WHERE d.removido_em IS NULL AND d.criado_em >= now() - interval '60 days'
-      AND EXISTS (SELECT 1 FROM sr_desafio_participantes p WHERE p.desafio_id = d.id AND p.user_id = ${eu})
-    ORDER BY d.criado_em DESC LIMIT 40`);
-  const desIds = desafios.map((d) => Number(d.id));
-  const participantes = desIds.length ? await q(sql`SELECT * FROM sr_desafio_participantes WHERE desafio_id IN (${lst(desIds)}) ${semBloq('user_id')}`) : [];
-  const duelos = await q(sql`
-    SELECT * FROM sr_duelos WHERE (criador = ${eu} OR oponente = ${eu}) AND criado_em >= now() - interval '30 days' ${semBloq('criador')} ${semBloq('oponente')}
-    ORDER BY criado_em DESC LIMIT 60`);
   for (const p of participantes) pessoasIds.add(Number(p.user_id));
   for (const d of duelos) pessoasIds.add(Number(d.criador) === eu ? Number(d.oponente) : Number(d.criador));
 
@@ -823,7 +834,7 @@ export async function dadosSociais(eu: number, hoje: string): Promise<DadosSocia
 
 // ---------------------------------------------------------------- entrada única
 
-export async function sincronizarSocial(eu: number, ops: OpSocial[], hoje: string): Promise<RespostaSync | null> {
+export async function sincronizarSocial(eu: number, ops: OpSocial[], hoje: string, hashAnterior?: string): Promise<RespostaSync | null> {
   if (!(await checkDb())) return null;
   const me = (await q(sql`SELECT feed_muted FROM users WHERE id = ${eu}`))[0];
   const silenciado = Boolean(me?.feed_muted);
@@ -833,11 +844,27 @@ export async function sincronizarSocial(eu: number, ops: OpSocial[], hoje: strin
     try {
       await aplicar(eu, op, silenciado, bloq);
     } catch (e: any) {
+      // pessoa/item que não existe (chave estrangeira): recusa clara, sem tratar como erro do servidor
+      const fk = e?.cause?.code === '23503' || e?.code === '23503';
+      if (fk) {
+        recusadas.push({ t: String((op as any)?.t || '?'), motivo: 'Essa pessoa ou esse item não existe mais.' });
+        continue;
+      }
       recusadas.push({ t: String((op as any)?.t || '?'), motivo: e instanceof SocialError ? e.message : 'Não deu para gravar agora.' });
       if (!(e instanceof SocialError)) console.error('[seu-ritmo-social] operação', (op as any)?.t, e);
     }
   }
-  return { ok: true, dados: await dadosSociais(eu, hoje), recusadas };
+  const dados = await dadosSociais(eu, hoje);
+  /* o "há X min" muda sozinho com o relógio: fica fora da impressão
+     digital, para a sincronização de rotina não mandar tudo de novo */
+  const hash = createHash('sha1')
+    .update(JSON.stringify(dados, (k, v) => (k === 'whenLabel' || k === 'minutesAgo' ? undefined : v)))
+    .digest('base64url')
+    .slice(0, 20);
+  if (hashAnterior && hashAnterior === hash && recusadas.length === 0) {
+    return { ok: true, igual: true, hash, dados: undefined as unknown as DadosSociais, recusadas };
+  }
+  return { ok: true, hash, dados, recusadas };
 }
 
 /** Procurar pessoas para conectar (Adicionar pessoas no Juntos): por nome, sem expor e-mail. */

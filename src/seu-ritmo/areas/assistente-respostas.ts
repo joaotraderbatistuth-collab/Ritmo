@@ -1,4 +1,5 @@
 /* Assistente pessoal → resposta direta sobre os dados da pessoa (tarefas, finanças, hábitos, metas) sem precisar de IA, com ponte para a área certa. Submódulo extraído de assistente-logica.ts em 20/12/2026 (fatiamento aprovado pelo Maurício), com o conteúdo idêntico — só mudou de arquivo; quem importava continua importando do arquivo de origem, que reexporta. */
+import { AFILIADOS_EXEMPLO, AFILIADOS_REGRA } from "./eu-resumos";
 import { isAssistantCobrarAsk, isAssistantWeekSummaryAsk } from "./assistente";
 import type { AssistantActionKind, AssistantBlock, AssistantQuestion } from "./assistente-tipos";
 import { activityDateShort, activityDetail, activitySummaries, physicalActivityTypeForHabit } from "./atividades-regras";
@@ -359,8 +360,8 @@ export function assistantAnswer(state: SimState, raw: string): AssistantReply | 
   if (/\b(afiliados?|indicacoes|comissao)\b/.test(text)) {
     return {
       text: state.affiliateJoined
-        ? "Você já entrou no programa de afiliados — ele mora no Eu, na aba Geral (e também em Ferramentas), e abre daqui mesmo: 40% na sua indicação direta, 10% no segundo nível e 5% no terceiro — Exemplo: 10 pessoas pagando R$ 30/mês rendem R$ 120/mês só no 1º nível, e os outros níveis somam conforme a rede cresce. Seu código de convite fica lá, pronto para copiar."
-        : "O programa de afiliados mora no Eu, na aba Geral (e também em Ferramentas), e abre daqui mesmo: você indica pessoas e ganha 40% na indicação direta, 10% no segundo nível e 5% no terceiro — Exemplo: 10 pessoas pagando R$ 30/mês rendem R$ 120/mês só no 1º nível. Os percentuais ainda são uma sugestão, até o lançamento.",
+        ? `O programa de afiliados mora no Eu, na aba Geral (e também em Ferramentas), e abre daqui mesmo: ${AFILIADOS_REGRA} — exemplo: ${AFILIADOS_EXEMPLO}. Seu link de indicação fica lá, pronto para copiar, junto com o painel de comissões e saque.`
+        : `O programa de afiliados mora no Eu, na aba Geral (e também em Ferramentas), e abre daqui mesmo: você indica pessoas e ganha ${AFILIADOS_REGRA} — exemplo: ${AFILIADOS_EXEMPLO}.`,
       structured: true,
       targetTab: "eu",
       targetAfiliados: true,

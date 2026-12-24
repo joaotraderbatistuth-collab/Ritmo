@@ -210,6 +210,10 @@ export interface DadosSociais {
 
 export interface RespostaSync {
   ok: boolean;
+  /* impressão digital da visão social: igual à última = nada mudou */
+  hash?: string;
+  /* true quando nada mudou desde a última: "dados" não vem */
+  igual?: boolean;
   dados: DadosSociais;
   /* operações recusadas (ex.: conta silenciada), para a tela avisar */
   recusadas: { t: string; motivo: string }[];

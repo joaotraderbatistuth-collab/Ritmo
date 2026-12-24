@@ -41,6 +41,7 @@ import {
 AfiliadosArea,
 ResumoSemana,
 affiliateCode,
+AFILIADOS_REGRA,
 RetrospectivaMes
 } from "./eu-resumos";
 import {
@@ -629,7 +630,7 @@ export function Eu({
           <AreaPagaBloqueada
             icon={UserPlus}
             name="Programa de afiliados"
-            info="Indique pessoas e ganhe 40% no 1º nível, 10% no 2º e 5% no 3º"
+            info={`Indique pessoas e ganhe ${AFILIADOS_REGRA}`}
             color="var(--gold)"
           />
         ) : (
@@ -641,8 +642,8 @@ export function Eu({
             }}
             aria-label={
               state.affiliateJoined
-                ? `Programa de afiliados: você já entrou, seu código é ${affiliateCode(state)}. Indique e ganhe 40% no primeiro nível, 10% no segundo e 5% no terceiro. Abrir o programa.`
-                : "Programa de afiliados: você ainda não entrou. Indique pessoas e ganhe 40% no primeiro nível, 10% no segundo e 5% no terceiro. Abrir o programa e entrar."
+                ? `Programa de afiliados: você já entrou, seu código é ${affiliateCode(state)}. Indique e ganhe ${AFILIADOS_REGRA}. Abrir o programa.`
+                : `Programa de afiliados: indique pessoas e ganhe ${AFILIADOS_REGRA}. Abrir o programa.`
             }
             className="flex w-full items-center gap-3.5 rounded-[28px] border border-[var(--gold)]/40 px-4 py-4 text-left"
             style={{
@@ -666,7 +667,7 @@ export function Eu({
               <span className="mt-0.5 block text-sm leading-snug text-[var(--dim)]">
                 {state.affiliateJoined
                   ? `Você já entrou · seu código é ${affiliateCode(state)} · toque para ver seu convite`
-                  : "Indique pessoas e ganhe 40% no 1º nível, 10% no 2º e 5% no 3º"}
+                  : `Indique pessoas e ganhe ${AFILIADOS_REGRA}`}
               </span>
             </span>
             <span

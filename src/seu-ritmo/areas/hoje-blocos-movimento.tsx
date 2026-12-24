@@ -3,7 +3,7 @@ import { myInitials, myPhoto } from "./compartilhado";
 import { CommunityTile, communityAuthor } from "./comunidades";
 import type { Community, CommunityTopic } from "./comunidades-tipos";
 import type { SimState } from "./estado";
-import { AFFILIATE_LEVELS, affiliateCode } from "./eu-resumos";
+import { AFFILIATE_LEVELS, AFILIADOS_EXEMPLO, AFILIADOS_REGRA, affiliateCode } from "./eu-resumos";
 import { sortFriendsByPreferences } from "./evolucao";
 import { HOME_SHORTCUT_OPTIONS, sanitizeHomeShortcuts, type HomeShortcutId } from "./hoje-catalogo";
 import { HomeMovementSection } from "./hoje-componentes";
@@ -302,8 +302,8 @@ export function BlocoAfiliadosHoje({ onGoAfiliados, state }: BlocoAfiliadosHojeP
         onClick={onGoAfiliados}
         aria-label={
           state.affiliateJoined
-            ? `Programa de afiliados: você já entrou, seu código é ${affiliateCode(state)}. Seu ganho hoje é zero, sua rede ainda está começando. Indique e ganhe 40% no primeiro nível, 10% no segundo e 5% no terceiro. Exemplo: 10 pessoas pagando 30 reais por mês rendem 120 reais por mês só no primeiro nível. Abrir o programa.`
-            : "Programa de afiliados: seu ganho hoje é zero, você ainda não entrou. Indique pessoas e ganhe 40% no primeiro nível, 10% no segundo e 5% no terceiro. Exemplo: 10 pessoas pagando 30 reais por mês rendem 120 reais por mês só no primeiro nível. Abrir o programa e entrar."
+            ? `Programa de afiliados: você já entrou, seu código é ${affiliateCode(state)}. Seu ganho hoje é zero, sua rede ainda está começando. Indique e ganhe ${AFILIADOS_REGRA}. Exemplo: ${AFILIADOS_EXEMPLO}. Abrir o programa.`
+            : `Programa de afiliados: indique pessoas e ganhe ${AFILIADOS_REGRA}. Exemplo: ${AFILIADOS_EXEMPLO}. Abrir o programa.`
         }
         className="w-full rounded-[28px] border border-[var(--gold)]/60 py-4 pl-4 pr-14 text-left"
         style={{
@@ -329,7 +329,7 @@ export function BlocoAfiliadosHoje({ onGoAfiliados, state }: BlocoAfiliadosHojeP
             </span>
             <span className="mt-0.5 block text-sm leading-snug text-[var(--dim)]">
               {state.affiliateJoined
-                ? `Você entrou na prévia · seu código é ${affiliateCode(state)}`
+                ? `Seu código é ${affiliateCode(state)}`
                 : "Indique pessoas e ganhe comissão em até três níveis"}
             </span>
           </span>
@@ -348,8 +348,8 @@ export function BlocoAfiliadosHoje({ onGoAfiliados, state }: BlocoAfiliadosHojeP
             </span>
             <span className="block text-sm leading-snug text-[var(--dim)]">
               {state.affiliateJoined
-                ? "Sua rede ainda está começando · exemplo: 10 pessoas a R$ 30/mês rendem R$ 120/mês, só no 1º nível"
-                : "Você ainda não entrou · exemplo: 10 pessoas a R$ 30/mês rendem R$ 120/mês, só no 1º nível"}
+                ? `Exemplo: ${AFILIADOS_EXEMPLO}`
+                : `Exemplo: ${AFILIADOS_EXEMPLO}`}
             </span>
           </span>
           <span className="flex flex-wrap gap-1.5" aria-hidden>

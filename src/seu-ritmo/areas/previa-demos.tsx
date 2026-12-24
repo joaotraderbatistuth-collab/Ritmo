@@ -1,4 +1,6 @@
 /* Prévia interativa de área bloqueada no Simples → demonstrações práticas de cada área (Painel, Ranking, Marketplace, Afiliados, Desafios, Vida, Jogos, Quadros, Foco rápido, Assistente, Conquistas, Etiquetas, Painéis, opções do +, Constância, Retrospectiva, Evolução e Selos): ato simulado no próprio lugar, com exemplos criados para a prévia, nada grava. Submódulo extraído de previa-bloqueada.tsx em 20/12/2026, conteúdo idêntico; o mapa de prévias e a janela continuam em previa-bloqueada.tsx. No aplicativo real, é a tela de demonstração/venda de cada módulo. */
+import { AFILIADOS_REGRA } from "./eu-resumos";
+import { COMMISSION_DIRECT_PERCENT, PLAN_PRICE_CENTS } from "../../lib/commission-plan";
 import { Award, Check, Copy, Crosshair, Flame, Heart, LayoutGrid, Medal, Play, Plus, Send, Sparkles, Sprout, Store, Tag, Target } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -302,7 +304,8 @@ export function DemoMarketplace() {
 export function DemoAfiliados() {
   const [indicadas, setIndicadas] = useState(3);
   const [copiado, setCopiado] = useState(false);
-  const ganho = indicadas * 12;
+  /* regra real do programa: comissão do 1º nível sobre o plano mensal */
+  const ganho = Math.round(indicadas * (PLAN_PRICE_CENTS * COMMISSION_DIRECT_PERCENT) / 100) / 100;
   return (
     <PrintDaArea titulo="Programa de afiliados">
       <div className="rounded-2xl bg-[var(--surface)] px-3 py-3 ring-1 ring-[var(--border)]/60">
@@ -337,12 +340,11 @@ export function DemoAfiliados() {
         <div className="mt-1 flex items-end justify-between gap-2">
           <span className="text-sm text-[var(--dim)]">comissão estimada no mês</span>
           <span className="text-2xl font-extrabold tabular-nums text-[var(--green)]">
-            R$ {ganho.toLocaleString("pt-BR")}
+            R$ {ganho.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
         <p className="mt-1 text-sm text-[var(--dim)]">
-          40% no 1º nível, 10% no 2º e 5% no 3º — quem você indica
-          também pode indicar.
+          {AFILIADOS_REGRA} — quem você indica também pode indicar.
         </p>
       </div>
       <Feito texto="Arraste e veja: indicar quem você já conhece vira renda recorrente." />

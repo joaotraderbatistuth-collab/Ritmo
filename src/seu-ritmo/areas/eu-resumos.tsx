@@ -1,11 +1,10 @@
 /* Eu — resumo da semana, retrospectiva do mês e programa de afiliados. Afiliados só no Completo; no real, comissão e saque são do servidor/pagamento. */
+import { COMMISSION_DIRECT_PERCENT, COMMISSION_LEVEL_PERCENTS, PLAN_PRICE_CENTS, brl as brlPlano, commissionCentsFor } from "../../lib/commission-plan";
+import { contaReal } from "./conta-real";
 import {
 activitySummaries,
 mondayKeyOf
 } from "./atividades-regras";
-import {
-myFirstName
-} from "./compartilhado";
 import { POR_QUE_FAZER, PorQueFazer } from "./por-que-fazer";
 import {
 myChallengeWins
@@ -39,9 +38,6 @@ Sparkles,
 UserPlus,
 X
 } from "lucide-react";
-import {
-normalizeVoice
-} from "./navegacao-e-voz";
 import {
 type MyPost
 } from "./pessoas";
@@ -444,36 +440,42 @@ export function RetrospectivaMes({
 }
 
 /* ---------- programa de afiliados (dentro do Eu, com destaque) ----------
-   Indicar pessoas e ganhar comissão em até três níveis:
-   40% na indicação direta, 10% no segundo nível e 5% no
-   terceiro — Exemplo: 10 pessoas pagando R$ 30/mês rendem R$ 120/mês só no 1º nível. Percentuais são
-   sugestão inicial, ajustáveis até o lançamento. */
-export const AFFILIATE_LEVELS = [
-  {
-    pct: 40,
-    title: "1º nível — sua indicação",
-    text: "Você ganha 40% sobre o valor pago por quem você indicou diretamente.",
-  },
-  {
-    pct: 10,
-    title: "2º nível — indicação da sua indicação",
-    text: "Quem você indicou ganha os 40% da indicação dela, e você ganha mais 10% sobre o valor pago por essa nova pessoa.",
-  },
-  {
-    pct: 5,
-    title: "3º nível — mais um passo da corrente",
-    text: "Quando a corrente avança mais uma indicação, você ainda ganha 5% nesse nível.",
-  },
-];
+   Aplicativo real: as regras são as do programa que já está no ar
+   (src/lib/commission-plan.ts, o mesmo arquivo que calcula a
+   comissão no servidor), para a tela nunca prometer outro número.
+   Indicações, comissões e saque ficam no painel de afiliados que já
+   existe (/app-antigo?tab=afiliados), sem mudança. */
+const NOMES_NIVEL = ["sua indicação", "indicação da sua indicação", "mais um passo da corrente", "o último nível da corrente"];
+export const AFFILIATE_LEVELS = COMMISSION_LEVEL_PERCENTS.map((pct, i) => ({
+  pct,
+  title: `${i + 1}º nível — ${NOMES_NIVEL[i] ?? "rede"}`,
+  text:
+    i === 0
+      ? `Você ganha ${pct}% de cada pagamento de quem assina pelo seu link, enquanto a pessoa seguir assinando.`
+      : `Quando a corrente avança mais uma indicação, você ganha ${pct}% sobre o valor pago pela pessoa desse nível.`,
+}));
+const PRECO_PLANO = brlPlano(PLAN_PRICE_CENTS);
+const EXEMPLO_10 = brlPlano(commissionCentsFor(PLAN_PRICE_CENTS, COMMISSION_DIRECT_PERCENT) * 10);
+/* "25% no 1º nível, 5% no 2º, 3% no 3º e 2% no 4º" */
+export const AFILIADOS_REGRA = COMMISSION_LEVEL_PERCENTS.map((pct, i) => (i === 0 ? `${pct}% no 1º nível` : `${pct}% no ${i + 1}º`))
+  .join(", ")
+  .replace(/, ([^,]*)$/, " e $1");
+export const AFILIADOS_EXEMPLO = `10 pessoas no plano de ${PRECO_PLANO} rendem ${EXEMPLO_10}/mês só no 1º nível`;
+export const AFILIADOS_PAINEL_URL = "/app-antigo?tab=afiliados";
 
-export function affiliateCode(state: SimState): string {
-  const base = normalizeVoice(myFirstName(state)).replace(/[^a-z0-9]/g, "").toUpperCase();
-  return `${base || "RITMO"}-RITMO`;
+export function affiliateCode(_state: SimState): string {
+  return contaReal().codigoIndicacao || "—";
+}
+
+export function linkDeIndicacao(): string {
+  const codigo = contaReal().codigoIndicacao;
+  /* mesmo formato do link que o programa de afiliados já usa: a
+     atribuição da indicação segue igual (página inicial com ?ref=) */
+  return `${typeof window !== "undefined" ? window.location.origin : ""}/${codigo ? `?ref=${encodeURIComponent(codigo)}` : ""}`;
 }
 
 export function AfiliadosArea({
   state,
-  setState,
   onBack,
   backLabel = "Eu",
 }: {
@@ -486,7 +488,7 @@ export function AfiliadosArea({
   const [notice, setNotice] = useState<string | null>(null);
   const [monthlyValue, setMonthlyValue] = useState("");
   const code = affiliateCode(state);
-  const inviteText = `Vem pro Seu Ritmo comigo: hábitos, incentivo da turma e sua planta crescendo a cada dia. Usa meu código de convite: ${code}`;
+  const inviteText = `Vem pro Seu Ritmo comigo: hábitos, incentivo da turma e sua planta crescendo a cada dia. Cadastra pelo meu link: ${linkDeIndicacao()}`;
   const monthly = Number(monthlyValue.replace(/\./g, "").replace(",", "."));
   const hasMonthly = Number.isFinite(monthly) && monthly > 0;
 
@@ -525,9 +527,7 @@ export function AfiliadosArea({
             Programa de afiliados
           </h1>
           <p className="mt-1 text-base leading-snug text-[var(--dim)]">
-            Indique pessoas e ganhe comissão em até três níveis de indicação.
-            Ainda é uma prévia: dá para testar aqui dentro, mas ganho de
-            verdade só quando o programa abrir.
+            Indique pessoas e ganhe comissão recorrente em até {AFFILIATE_LEVELS.length} níveis de indicação: {AFILIADOS_REGRA}.
           </p>
         </div>
       </div>
@@ -564,7 +564,7 @@ export function AfiliadosArea({
           Você indica o Seu Ritmo para outras pessoas e ganha comissão sobre
           o que elas pagarem. E não para na sua indicação: quando quem você
           indicou também indica alguém, você ganha uma comissão menor sobre
-          essa nova pessoa também — em até três níveis.
+          essa nova pessoa também — em até {AFFILIATE_LEVELS.length} níveis.
         </p>
         <ul className="mt-3 space-y-2.5">
           {AFFILIATE_LEVELS.map((level) => (
@@ -584,11 +584,10 @@ export function AfiliadosArea({
         </ul>
         <p className="mt-3 rounded-2xl bg-[var(--green-soft)] px-3.5 py-3 text-base leading-snug text-[var(--green)]">
           Exemplo em reais: você indica{" "}
-          <span className="font-extrabold">10 pessoas pagando R$ 30/mês</span>{" "}
-          e ganha <span className="font-extrabold">R$ 120/mês</span> só no
-          1º nível (40% de cada uma). Se elas indicarem outras, entram os
-          10% do 2º nível e os 5% do 3º — cada percentual sobre o valor
-          pago pela pessoa daquele nível, não 55% sobre uma venda só.
+          <span className="font-extrabold">10 pessoas no plano de {PRECO_PLANO}</span>{" "}
+          e ganha <span className="font-extrabold">{EXEMPLO_10}/mês</span> só no
+          1º nível ({COMMISSION_DIRECT_PERCENT}% de cada uma). Se elas indicarem outras, entram os
+          outros níveis — cada percentual sobre o valor pago pela pessoa daquele nível.
         </p>
       </section>
 
@@ -611,7 +610,7 @@ export function AfiliadosArea({
           value={monthlyValue}
           onChange={(e) => setMonthlyValue(e.target.value)}
           inputMode="decimal"
-          placeholder="Ex.: 30"
+          placeholder="Ex.: 39,90"
           autoComplete="off"
           className="mt-1.5 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-base outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)]"
         />
@@ -642,66 +641,35 @@ export function AfiliadosArea({
         )}
       </section>
 
-      {state.affiliateJoined ? (
-        <section
-          aria-label="Seu código de afiliado"
-          className="mt-3 rounded-3xl border border-[var(--gold)]/60 bg-[var(--gold-soft)] px-4 py-4"
+      <section
+        aria-label="Seu link de indicação"
+        className="mt-3 rounded-3xl border border-[var(--gold)]/60 bg-[var(--gold-soft)] px-4 py-4"
+      >
+        <h2 className="text-lg font-extrabold" style={{ fontFamily: "var(--font-display)" }}>
+          Seu código de indicação
+        </h2>
+        <p className="mt-2 rounded-2xl bg-[var(--surface)] px-4 py-3 text-center text-xl font-extrabold tracking-wide">
+          {code}
+        </p>
+        <p className="mt-2.5 break-words text-base leading-relaxed text-[var(--dim)]">
+          {inviteText}
+        </p>
+        <button
+          type="button"
+          onClick={copyInvite}
+          aria-label="Copiar meu convite com o link de indicação para mandar para as pessoas"
+          className="btn-primary mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full text-base font-extrabold"
         >
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--gold)]">
-            <Check size={14} strokeWidth={3} aria-hidden /> Você entrou na prévia do programa
-          </p>
-          <h2
-            className="mt-1 text-lg font-extrabold"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            Seu código de convite
-          </h2>
-          <p className="mt-2 rounded-2xl bg-[var(--surface)] px-4 py-3 text-center text-xl font-extrabold tracking-wide">
-            {code}
-          </p>
-          <p className="mt-2.5 text-base leading-relaxed text-[var(--dim)]">
-            {inviteText}
-          </p>
-          <button
-            type="button"
-            onClick={copyInvite}
-            aria-label="Copiar meu convite de afiliado para mandar para as pessoas"
-            className="btn-primary mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full text-base font-extrabold"
-          >
-            <Copy size={18} aria-hidden /> Copiar convite
-          </button>
-          <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">
-            Sua rede ainda está começando: nenhuma indicação registrada na
-            simulação. Quando alguém entrar com o seu código, os níveis e os
-            ganhos aparecem aqui.
-          </p>
-        </section>
-      ) : (
-        <section
-          aria-label="Entrar no programa de afiliados"
-          className="mt-3 rounded-3xl border border-[var(--gold)]/60 bg-[var(--gold-soft)] px-4 py-4"
+          <Copy size={18} aria-hidden /> Copiar convite
+        </button>
+        <a
+          href={AFILIADOS_PAINEL_URL}
+          aria-label="Abrir o painel de afiliados: indicações, comissões, chave Pix e saque"
+          className="mt-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--surface)] text-base font-bold text-[var(--accent)]"
         >
-          <h2 className="text-lg font-extrabold" style={{ fontFamily: "var(--font-display)" }}>
-            Quer indicar e ganhar?
-          </h2>
-          <p className="mt-1.5 text-base leading-relaxed">
-            Entre na prévia do programa e receba seu código de convite de
-            exemplo para testar como vai funcionar. O ganho de verdade só
-            começa quando o programa abrir.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setState({ ...state, affiliateJoined: true });
-              setNotice("Você entrou na prévia do programa de afiliados! Seu código de convite de exemplo está logo abaixo.");
-            }}
-            aria-label="Entrar na prévia do programa de afiliados e receber meu código de convite de exemplo"
-            className="btn-primary mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full text-base font-extrabold"
-          >
-            <UserPlus size={18} aria-hidden /> Entrar na prévia do programa
-          </button>
-        </section>
-      )}
+          <UserPlus size={18} aria-hidden /> Minhas indicações, comissões e saque
+        </a>
+      </section>
 
       <section
         aria-label="Como a corrente de indicações anda"
@@ -711,26 +679,23 @@ export function AfiliadosArea({
           Como a corrente anda
         </h2>
         <ol className="mt-2.5 space-y-2 text-base leading-snug text-[var(--dim)]">
-          <li>
-            <span className="font-bold text-[var(--text)]">Você</span> indica
-            uma pessoa: ganha os 40% do 1º nível.
-          </li>
-          <li>
-            Essa pessoa indica outra: ela ganha os 40% dela, e{" "}
-            <span className="font-bold text-[var(--text)]">você</span> ganha
-            mais 10% sobre o valor pago pela nova pessoa.
-          </li>
-          <li>
-            A corrente avança mais um passo: você ainda ganha os 5% do 3º
-            nível.
-          </li>
+          {AFFILIATE_LEVELS.map((level, i) => (
+            <li key={level.pct + "-" + i}>
+              {i === 0 ? (
+                <>
+                  <span className="font-bold text-[var(--text)]">Você</span> indica uma pessoa: ganha {level.pct}% do 1º nível.
+                </>
+              ) : (
+                <>A corrente avança mais um passo: você ganha {level.pct}% no {i + 1}º nível.</>
+              )}
+            </li>
+          ))}
         </ol>
       </section>
 
       <p className="px-1 pt-4 text-sm leading-relaxed text-[var(--dim)]">
-        Os percentuais são uma sugestão inicial e ainda podem ser ajustados
-        até o lançamento do programa. Por enquanto, é uma prévia dentro da
-        simulação.
+        Comissão recorrente enquanto a pessoa indicada seguir assinando. Saque
+        por Pix no painel de afiliados, com as mesmas regras de sempre.
       </p>
     </main>
   );
