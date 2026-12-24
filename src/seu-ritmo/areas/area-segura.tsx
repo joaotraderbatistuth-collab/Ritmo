@@ -11,7 +11,7 @@ export function SafeAreaTopScrim({ backgroundColor }: { backgroundColor: string 
         top: 0,
         left: 0,
         right: 0,
-        height: "env(safe-area-inset-top, 0px)",
+        height: "var(--sr-topo, env(safe-area-inset-top, 0px))",
         background: backgroundColor,
         zIndex: 60,
         pointerEvents: "none",

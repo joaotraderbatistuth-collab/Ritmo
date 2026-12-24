@@ -388,3 +388,21 @@ html.theme-light:not(.layout-minimalista) .logo-tile {
 
 /* aviso de nova versão do site acima do menu inferior do app */
 .ritmo-above-nav-high { bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); }
+
+/* Área segura do topo no aparelho de verdade (24/12/2026).
+   No Muse, a raiz do SDK (hatch-space-root) já descontava o
+   entalhe/relógio do celular; aqui, com o app instalado e a barra
+   de status translúcida, o topo (Simples/Completo, voz, busca, Eu)
+   ficava por baixo do relógio e da faixa da área segura, sumindo
+   e sem toque. Agora a raiz, o topo fixo e as telas cheias
+   descontam essa altura. --sr-topo existe para teste. */
+.seu-ritmo-raiz {
+  --sr-topo: env(safe-area-inset-top, 0px);
+  padding-top: var(--sr-topo);
+}
+.seu-ritmo-raiz header.sticky {
+  top: var(--sr-topo);
+}
+.seu-ritmo-raiz .fixed.inset-0 {
+  padding-top: var(--sr-topo);
+}
