@@ -103,6 +103,7 @@ nextChestInfo,
 unopenedChests
 } from "./recompensas";
 import { ContaRealSecao } from "./conta-real-secao";
+import { contaReal } from "./conta-real";
 
 export function Eu({
   state,
@@ -290,6 +291,23 @@ export function Eu({
 
   return (
     <main className="anim-rise pt-3">
+      {/* Aplicativo real: para quem é administrador, o painel
+          administrativo fica no topo do Eu, à mão, sem precisar
+          descer até Geral → Assinatura e sessão */}
+      {contaReal().admin && (
+        <a
+          href="/admin"
+          aria-label="Abrir o painel administrativo: números, moderação, vendas e usuários"
+          className="mb-3 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-[var(--surface)] px-4 py-3 text-left ring-1 ring-[var(--accent)]/50"
+        >
+          <ShieldCheck size={20} className="shrink-0 text-[var(--accent)]" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-extrabold">Painel administrativo</span>
+            <span className="block text-sm text-[var(--dim)]">Números, moderação, vendas e usuários</span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-[var(--dim)]" aria-hidden />
+        </a>
+      )}
       {/* topo padrão das áreas (TabHero): explicação rápida das
           abas do Eu e botãozinho Saiba mais detalhado no canto */}
       <TabHero

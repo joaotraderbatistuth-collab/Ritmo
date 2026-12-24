@@ -340,7 +340,7 @@ export function AppSobreposicoes({ rankingOpen, simpleMode, rankingTab, state, s
       <div
         role="status"
         aria-live="polite"
-        className="anim-rise fixed left-1/2 top-3 z-[70] flex w-[calc(100%-1.5rem)] max-w-[430px] -translate-x-1/2 items-stretch gap-1 rounded-3xl bg-[var(--surface-2)] p-2 shadow-[0_16px_40px_rgba(0,0,0,0.55)] ring-1 ring-[var(--gold)]/50"
+        className="anim-rise fixed left-1/2 bottom-[calc(7.25rem+env(safe-area-inset-bottom))] z-[70] flex w-[calc(100%-1.5rem)] max-w-[430px] -translate-x-1/2 items-stretch gap-1 rounded-3xl bg-[var(--surface-2)] p-2 shadow-[0_16px_40px_rgba(0,0,0,0.55)] ring-1 ring-[var(--gold)]/50"
       >
         <button
           type="button"
@@ -388,7 +388,7 @@ export function AppSobreposicoes({ rankingOpen, simpleMode, rankingTab, state, s
       <div
         role="status"
         aria-live="polite"
-        className="anim-rise fixed left-1/2 top-3 z-[70] flex w-[calc(100%-1.5rem)] max-w-[430px] -translate-x-1/2 items-stretch gap-1 rounded-3xl bg-[var(--surface-2)] p-2 shadow-[0_16px_40px_rgba(0,0,0,0.55)] ring-1 ring-[var(--accent)]/50"
+        className="anim-rise fixed left-1/2 bottom-[calc(7.25rem+env(safe-area-inset-bottom))] z-[70] flex w-[calc(100%-1.5rem)] max-w-[430px] -translate-x-1/2 items-stretch gap-1 rounded-3xl bg-[var(--surface-2)] p-2 shadow-[0_16px_40px_rgba(0,0,0,0.55)] ring-1 ring-[var(--accent)]/50"
       >
         <button
           type="button"
@@ -441,7 +441,7 @@ export function AppSobreposicoes({ rankingOpen, simpleMode, rankingTab, state, s
           <div
             role="status"
             aria-live="polite"
-            className="anim-rise fixed left-1/2 top-3 z-[70] flex w-[calc(100%-1.5rem)] max-w-[430px] -translate-x-1/2 items-stretch gap-1 rounded-3xl bg-[var(--surface-2)] p-2 shadow-[0_16px_40px_rgba(0,0,0,0.55)] ring-1 ring-[var(--accent)]/50"
+            className="anim-rise fixed left-1/2 bottom-[calc(7.25rem+env(safe-area-inset-bottom))] z-[70] flex w-[calc(100%-1.5rem)] max-w-[430px] -translate-x-1/2 items-stretch gap-1 rounded-3xl bg-[var(--surface-2)] p-2 shadow-[0_16px_40px_rgba(0,0,0,0.55)] ring-1 ring-[var(--accent)]/50"
           >
             <button
               type="button"
