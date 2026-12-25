@@ -141,7 +141,7 @@ seu módulo, com conteúdo idêntico ao de antes do fatiamento:
 | `areas/app-acoes-assistente.ts` | Ações do assistente e lançamentos por voz |
 | `areas/app-acoes-modo-menu.ts` | Modo Simples/Completo, menu "+" e voltar |
 | `areas/app-topo.tsx` | Topo, bolinha do Eu e aviso de novidade |
-| `areas/aviso-atualizacao.tsx` | Aviso de atualização até 28/12 na tela Hoje (some sozinho depois) |
+| `areas/aviso-atualizacao.tsx` | Recado de abertura (Natal, Ano Novo e atualização até 28/12; some sozinho depois) |
 | `areas/app-abas.tsx` | Despacho das cinco abas |
 | `areas/app-menu-inferior.tsx` | Menu inferior e botão "+" |
 | `areas/app-sobreposicoes.tsx` | Telas sobrepostas (formulários, foco, ajuda) |
