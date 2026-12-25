@@ -141,6 +141,7 @@ seu módulo, com conteúdo idêntico ao de antes do fatiamento:
 | `areas/app-acoes-assistente.ts` | Ações do assistente e lançamentos por voz |
 | `areas/app-acoes-modo-menu.ts` | Modo Simples/Completo, menu "+" e voltar |
 | `areas/app-topo.tsx` | Topo, bolinha do Eu e aviso de novidade |
+| `areas/aviso-atualizacao.tsx` | Aviso de atualização até 28/12 na tela Hoje (some sozinho depois) |
 | `areas/app-abas.tsx` | Despacho das cinco abas |
 | `areas/app-menu-inferior.tsx` | Menu inferior e botão "+" |
 | `areas/app-sobreposicoes.tsx` | Telas sobrepostas (formulários, foco, ajuda) |
@@ -255,6 +256,7 @@ Conferência rápida de que nenhum módulo ficou fora do mapa
 - `areas/app-nucleo.ts`
 - `areas/app-revisao-passo.ts`
 - `areas/app-sobreposicoes.tsx`
+- `areas/aviso-atualizacao.tsx`
 - `areas/app-topo.tsx`
 - `areas/app-voz-comandos.ts`
 - `areas/assistente-abertura-resumo.ts`
