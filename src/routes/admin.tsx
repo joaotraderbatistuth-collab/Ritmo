@@ -12,7 +12,7 @@ import { WaitlistTab } from '../components/admin/AdminWaitlist.js';
 import { CreditsTab } from '../components/admin/AdminCredits.js';
 import { UserDetailModal, SurveySummaryModal } from '../components/admin/AdminSurvey.js';
 import { uploadFile } from '../lib/upload.js';
-import { PERMISSIONS, PERMISSION_TEMPLATES } from '../lib/admin-permissions.js';
+import { MASTER_ONLY, PERMISSIONS, PERMISSION_TEMPLATES } from '../lib/admin-permissions.js';
 import { payoutCycle, payoutDatesText, shortDateBR } from '../lib/payout-schedule.js';
 
 export const Route = createFileRoute('/admin')({
@@ -525,7 +525,9 @@ function GrantModal({ user, act, onClose }: { user: any; act: Act; onClose: () =
 
 function PermissionPicker({ value, onChange, allowed }: { value: string[]; onChange: (v: string[]) => void; allowed?: string[] }) {
   const toggle = (k: string) => onChange(value.includes(k) ? value.filter((x) => x !== k) : [...value, k]);
-  const options = allowed ? PERMISSIONS.filter((p) => allowed.includes(p.key)) : PERMISSIONS;
+  // enviar notificações é só do master: não aparece para marcar em outro administrador
+  const assignable = PERMISSIONS.filter((p) => !MASTER_ONLY.includes(p.key));
+  const options = allowed ? assignable.filter((p) => allowed.includes(p.key)) : assignable;
   const limit = (list: string[]) => (allowed ? list.filter((k) => allowed.includes(k)) : list);
   return (
     <div>

@@ -1,12 +1,11 @@
 /* Eu — Minha conta: conectores e backup (exportar/importar). Separado de eu-configuracoes.tsx na auditoria de 20/12/2026, sem mudar visual nem comportamento; a régua de cada conector mora em areas/conectores.ts. */
+import { desligarNotificacoes, ligarNotificacoes, testarNotificacao } from "./notificacoes-reais";
 import { contaReal, irParaAssinatura } from "./conta-real";
 import {
 rawStateIsIntact
 } from "./compartilhado";
 import {
 type SheetImportRow,
-exampleCalendarEvents,
-exampleSheetRows,
 mergeConnectorEvents,
 parseIcsEvents,
 parseSheetCsv,
@@ -86,6 +85,7 @@ export function ContaConexoesBackup({
     partial: Partial<NonNullable<SimState["connections"]>>,
   ) => setState({ ...state, connections: { ...connections, ...partial } });
   const [testNotice, setTestNotice] = useState(false);
+  const [pushNote, setPushNote] = useState<string | null>(null);
   const [calendarNote, setCalendarNote] = useState<string | null>(null);
   const [sheetsNote, setSheetsNote] = useState<string | null>(null);
   const [stravaNote, setStravaNote] = useState<string | null>(null);
@@ -107,11 +107,9 @@ export function ContaConexoesBackup({
     state.simDate,
   );
   const syncGoogleCalendar = (connecting: boolean) => {
-    const merged = mergeConnectorEvents(
-      state.calendarEvents,
-      exampleCalendarEvents(state.simDate),
-    );
-    const upcoming = upcomingConnectorEvents(merged.events, state.simDate);
+    /* aplicativo real: sem compromissos de exemplo; o que entra vem do
+       arquivo .ics que a pessoa importa */
+    const merged = mergeConnectorEvents(state.calendarEvents, []);
     setState({
       ...state,
       calendarEvents: merged.events,
@@ -123,9 +121,7 @@ export function ContaConexoesBackup({
     });
     setCalendarNote(
       connecting
-        ? simpleMode
-            ? `Google Agenda conectado nesta simulação: ${upcoming.length} ${upcoming.length === 1 ? "compromisso de exemplo entrou" : "compromissos de exemplo entraram"} aqui embaixo, e o assistente cobra no dia. No aplicativo de verdade, entram os compromissos da sua conta.`
-            : `Google Agenda conectado nesta simulação: ${upcoming.length} ${upcoming.length === 1 ? "compromisso de exemplo entrou" : "compromissos de exemplo entraram"} aqui embaixo e no cartão Agenda da Hoje. No aplicativo de verdade, entram os compromissos da sua conta e o assistente cobra no dia.`
+        ? "Google Agenda: importe o arquivo .ics para os seus compromissos entrarem."
         : merged.added > 0
           ? `Google Agenda sincronizado: ${merged.added} ${merged.added === 1 ? "compromisso novo entrou" : "compromissos novos entraram"}.`
           : "Google Agenda sincronizado: nenhum compromisso novo por enquanto.",
@@ -222,7 +218,7 @@ export function ContaConexoesBackup({
           <Plug size={20} className="text-[var(--accent)]" aria-hidden />
           Conectores
           <span className="rounded-full bg-[var(--gold-soft)] px-2.5 py-0.5 text-xs font-extrabold text-[var(--gold)]">
-            prévia do app real
+            conexão direta em breve
           </span>
         </h2>
         <p className="mt-0.5 text-sm leading-snug text-[var(--dim)]">
@@ -230,9 +226,9 @@ export function ContaConexoesBackup({
             ? "Ligue o Google Agenda e o Google Sheets e o Seu Ritmo"
             : "Ligue o Google Agenda, o Google Sheets e o Strava e o Seu Ritmo"}
           puxa sozinho: compromisso entra na agenda, gasto da planilha entra
-          nas Finanças e treino marca hábito, meta e quadro. Nesta simulação
-          conectar traz exemplo rotulado — e importar o arquivo já funciona
-          de verdade.
+          nas Finanças e treino marca hábito, meta e quadro. A ligação direta
+          com as contas chega em breve; importar o arquivo (.ics da agenda e
+          CSV da planilha) já funciona de verdade.
         </p>
         <div className="mt-2 divide-y divide-[var(--border)]">
           {/* Google Agenda */}
@@ -264,7 +260,7 @@ export function ContaConexoesBackup({
                     <button
                       type="button"
                       className={secondaryBtn}
-                      aria-label="Sincronizar o Google Agenda agora nesta simulação"
+                      aria-label="Sincronizar o Google Agenda"
                       onClick={() => syncGoogleCalendar(false)}
                     >
                       <RefreshCw size={16} aria-hidden /> Sincronizar agora
@@ -280,7 +276,7 @@ export function ContaConexoesBackup({
                     <button
                       type="button"
                       className={disconnectBtn}
-                      aria-label="Desconectar o Google Agenda nesta simulação"
+                      aria-label="Desconectar o Google Agenda"
                       onClick={() => {
                         setState({
                           ...state,
@@ -290,7 +286,7 @@ export function ContaConexoesBackup({
                           connections: { ...connections, calendar: false },
                         });
                         setCalendarNote(
-                          "Google Agenda desconectado nesta simulação. Os compromissos de exemplo saíram; os que você importou por arquivo ficam.",
+                          "Google Agenda desconectado. Os compromissos que você importou por arquivo ficam.",
                         );
                       }}
                     >
@@ -302,8 +298,12 @@ export function ContaConexoesBackup({
                     <button
                       type="button"
                       className={connectBtn}
-                      aria-label="Conectar o Google Agenda nesta simulação"
-                      onClick={() => syncGoogleCalendar(true)}
+                      aria-label="Conectar o Google Agenda"
+                      onClick={() =>
+                        setCalendarNote(
+                          "A ligação direta com a sua conta do Google Agenda chega em breve. Por enquanto, exporte a agenda como arquivo .ics e toque em Importar arquivo .ics: seus compromissos entram de verdade, sem repetir.",
+                        )
+                      }
                     >
                       Conectar Google Agenda
                     </button>
@@ -436,12 +436,7 @@ export function ContaConexoesBackup({
                       type="button"
                       className={secondaryBtn}
                       aria-label="Importar os gastos da planilha ligada para as Finanças"
-                      onClick={() =>
-                        importSheetRows(
-                          exampleSheetRows(state.simDate),
-                          connections.sheetsName ?? "Gastos do mês (Exemplo)",
-                        )
-                      }
+                      onClick={() => csvRef.current?.click()}
                     >
                       <RefreshCw size={16} aria-hidden /> Importar gastos da planilha
                     </button>
@@ -456,11 +451,11 @@ export function ContaConexoesBackup({
                     <button
                       type="button"
                       className={disconnectBtn}
-                      aria-label="Desconectar o Google Sheets nesta simulação"
+                      aria-label="Desconectar o Google Sheets"
                       onClick={() => {
                         patchConnections({ sheets: false });
                         setSheetsNote(
-                          "Google Sheets desconectado nesta simulação. Os lançamentos que já entraram ficam nas Finanças.",
+                          "Google Sheets desconectado. Os lançamentos que já entraram ficam nas Finanças.",
                         );
                       }}
                     >
@@ -472,16 +467,12 @@ export function ContaConexoesBackup({
                     <button
                       type="button"
                       className={connectBtn}
-                      aria-label="Conectar o Google Sheets nesta simulação"
-                      onClick={() => {
-                        patchConnections({
-                          sheets: true,
-                          sheetsName: "Gastos do mês (Exemplo)",
-                        });
+                      aria-label="Conectar o Google Sheets"
+                      onClick={() =>
                         setSheetsNote(
-                          "Google Sheets conectado nesta simulação, com a planilha de exemplo “Gastos do mês”. Toque em Importar gastos da planilha para ver os lançamentos entrarem nas Finanças. No aplicativo de verdade, você escolhe a sua planilha na sua conta.",
-                        );
-                      }}
+                          "A ligação direta com a sua planilha do Google chega em breve. Por enquanto, no Google Sheets vá em Arquivo, Baixar, CSV, e toque em Importar arquivo CSV: os lançamentos entram nas Finanças de verdade, sem duplicar.",
+                        )
+                      }
                     >
                       Conectar Google Sheets
                     </button>
@@ -572,7 +563,7 @@ export function ContaConexoesBackup({
                     <button
                       type="button"
                       className={disconnectBtn}
-                      aria-label="Desconectar o Strava nesta simulação"
+                      aria-label="Desconectar o Strava"
                       onClick={() => setStravaNote(onToggleStrava())}
                     >
                       Desconectar
@@ -582,7 +573,7 @@ export function ContaConexoesBackup({
                   <button
                     type="button"
                     className={connectBtn}
-                    aria-label="Conectar o Strava nesta simulação"
+                    aria-label="Conectar o Strava"
                     onClick={() => setStravaNote(onToggleStrava())}
                   >
                     Conectar Strava
@@ -615,9 +606,9 @@ export function ContaConexoesBackup({
               <p className="mt-0.5 text-sm leading-snug text-[var(--dim)]">
                 Avisos no aparelho: o assistente cobrando ao longo do
                 dia se o dia estiver aberto, incentivos, mensagens
-                privadas e comentários. Nesta simulação a cobrança
-                chega com o aplicativo aberto ou ao voltar para ele;
-                no aplicativo de verdade, também com ele fechado.
+                privadas e comentários, também com o aplicativo
+                fechado. No iPhone, instale o app na Tela de Início
+                antes de ativar.
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {connections.notifications ? (
@@ -625,18 +616,22 @@ export function ContaConexoesBackup({
                     <button
                       type="button"
                       className={secondaryBtn}
-                      aria-label="Enviar um aviso de teste das notificações nesta simulação"
-                      onClick={() => setTestNotice(true)}
+                      aria-label="Enviar uma notificação de teste para este aparelho"
+                      onClick={() => {
+                        setTestNotice(true);
+                        void testarNotificacao();
+                      }}
                     >
                       Enviar aviso de teste
                     </button>
                     <button
                       type="button"
                       className={disconnectBtn}
-                      aria-label="Desativar as notificações nesta simulação"
+                      aria-label="Desativar as notificações neste aparelho"
                       onClick={() => {
                         patchConnections({ notifications: false });
                         setTestNotice(false);
+                        void desligarNotificacoes();
                       }}
                     >
                       Desativar
@@ -646,16 +641,12 @@ export function ContaConexoesBackup({
                   <button
                     type="button"
                     className={connectBtn}
-                    aria-label="Ativar as notificações nesta simulação"
+                    aria-label="Ativar as notificações neste aparelho"
                       onClick={() => {
-                        patchConnections({ notifications: true });
-                        try {
-                          if ("Notification" in window && Notification.permission === "default") {
-                            void Notification.requestPermission();
-                          }
-                        } catch {
-                          // sem permissão aqui: o aviso continua na tela
-                        }
+                        void ligarNotificacoes().then((r) => {
+                          setPushNote(r.mensagem);
+                          if (r.ok) patchConnections({ notifications: true });
+                        });
                       }}
                   >
                     Ativar notificações
@@ -663,18 +654,14 @@ export function ContaConexoesBackup({
                 )}
               </div>
               {connections.notifications && testNotice && (
-                <div
-                  role="status"
-                  className="anim-pop mt-3 rounded-2xl bg-[var(--surface-2)] px-3.5 py-3"
-                >
-                  <p className="text-xs font-bold text-[var(--dim)]">
-                    Seu Ritmo · agora
-                  </p>
-                  <p className="mt-0.5 text-sm leading-snug">
-                    Sua chama está acesa. Faltam poucos hábitos para fechar
-                    o dia no seu ritmo.
-                  </p>
-                </div>
+                <p role="status" className="mt-2.5 text-sm font-medium text-[var(--green)]">
+                  Notificação de teste enviada para os seus aparelhos com notificação ligada.
+                </p>
+              )}
+              {pushNote && (
+                <p role="status" className="mt-2.5 text-sm font-medium text-[var(--dim)]">
+                  {pushNote}
+                </p>
               )}
             </div>
           </div>

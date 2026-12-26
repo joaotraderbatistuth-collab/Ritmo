@@ -33,8 +33,8 @@ export const ALL_PERMISSION_KEYS: PermissionKey[] = PERMISSIONS.map((p) => p.key
 export const PERMISSION_TEMPLATES: { id: string; label: string; permissions: PermissionKey[] }[] = [
   { id: 'suporte', label: 'Suporte', permissions: ['overview', 'users_view', 'users_manage', 'moderation'] },
   { id: 'financeiro', label: 'Financeiro', permissions: ['overview', 'finance', 'affiliates', 'withdrawals', 'refunds', 'exports'] },
-  { id: 'marketing', label: 'Marketing', permissions: ['overview', 'coupons', 'affiliates', 'notifications'] },
-  { id: 'total', label: 'Tudo (sem gerir administradores)', permissions: [...ALL_PERMISSION_KEYS] },
+  { id: 'marketing', label: 'Marketing', permissions: ['overview', 'coupons', 'affiliates'] },
+  { id: 'total', label: 'Tudo (sem gerir administradores)', permissions: ALL_PERMISSION_KEYS.filter((k) => k !== 'notifications') },
 ];
 
 const isKey = (v: unknown): v is PermissionKey => typeof v === 'string' && (ALL_PERMISSION_KEYS as string[]).includes(v);
@@ -56,16 +56,16 @@ export function normalizePermissions(raw: unknown): PermissionKey[] {
 }
 
 export function serializePermissions(list: unknown): string {
-  return JSON.stringify(normalizePermissions(list));
+  return JSON.stringify(normalizePermissions(list).filter((k) => k !== 'notifications'));
 }
 
-/** E-mails master: da configuração (separados por vírgula) ou o padrão do projeto. */
-export function masterEmailList(configured?: string | null): string[] {
-  const src = configured && configured.trim() ? configured : DEFAULT_MASTER_EMAIL;
-  return src
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
+/** Permissões que só o master tem (nunca vão para outro administrador). Decisão de 26/12/2026. */
+export const MASTER_ONLY: PermissionKey[] = ['notifications'];
+
+/** E-mail master: fixo em DEFAULT_MASTER_EMAIL. A variável MASTER_ADMIN_EMAIL não troca mais o master
+ *  (decisão de 26/12/2026: por enquanto, só esse e-mail é administrador de nascença). */
+export function masterEmailList(_configured?: string | null): string[] {
+  return [DEFAULT_MASTER_EMAIL.trim().toLowerCase()];
 }
 
 export function isMasterEmail(email: string | null | undefined, configured?: string | null): boolean {
@@ -88,10 +88,12 @@ export function effectivePermissions(user: AdminLike, configured?: string | null
   if (user.role !== 'admin') return [];
   if (isMasterEmail(user.email, configured)) return [...ALL_PERMISSION_KEYS, 'admins_manage'];
   // sem permissões salvas = administrador antigo: acesso operacional completo
-  if (user.adminPermissions === null || user.adminPermissions === undefined || user.adminPermissions === '') {
-    return [...ALL_PERMISSION_KEYS];
-  }
-  return normalizePermissions(user.adminPermissions);
+  const base =
+    user.adminPermissions === null || user.adminPermissions === undefined || user.adminPermissions === ''
+      ? [...ALL_PERMISSION_KEYS]
+      : normalizePermissions(user.adminPermissions);
+  // enviar notificações é só do master
+  return base.filter((k) => !MASTER_ONLY.includes(k));
 }
 
 export function can(perms: readonly string[], p: AdminPermission): boolean {

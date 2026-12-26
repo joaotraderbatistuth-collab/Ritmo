@@ -8,6 +8,11 @@
 //
 // Regra para o futuro: nova coluna/tabela entra aqui com IF NOT EXISTS (e no schema.ts).
 
+import { DEFAULT_MASTER_EMAIL } from './admin-permissions.js';
+
+/** e-mail do master, em minúsculas e com aspas simples escapadas, para uso em SQL */
+const MASTER_SQL = DEFAULT_MASTER_EMAIL.trim().toLowerCase().replace(/'/g, "''");
+
 const TERMS =
   'Comissão total de 35% sobre pagamentos recorrentes elegíveis: 25% para quem indica diretamente (nível 1) e 10% distribuídos até o quarto nível da rede (5% no nível 2, 3% no nível 3 e 2% no nível 4). Resgate via chave PIX.';
 
@@ -178,6 +183,18 @@ export const SCHEMA_SYNC_STATEMENTS: string[] = [
     "value" text NOT NULL,
     "updated_at" timestamp DEFAULT now() NOT NULL
   )`,
+  // ---- 26/12/2026: por enquanto o ÚNICO administrador é o master (DEFAULT_MASTER_EMAIL).
+  // Roda UMA vez (marca em app_settings): rebaixa os outros administradores a usuário comum
+  // e limpa convites pendentes. Depois o master cadastra quem quiser pelo painel, e esta
+  // limpeza não roda de novo.
+  `DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM "app_settings" WHERE "key" = 'admins_reset_20261226') THEN
+      UPDATE "users" SET "role" = 'user', "admin_permissions" = NULL
+        WHERE "role" = 'admin' AND lower("email") <> '${MASTER_SQL}';
+      DELETE FROM "admin_invites";
+      INSERT INTO "app_settings" ("key", "value") VALUES ('admins_reset_20261226', '1') ON CONFLICT ("key") DO NOTHING;
+    END IF;
+  END $$`,
 
   // ---- Pontos de Ritmo (XP), níveis e foto de perfil com moldura (atualização de 05/11/2026)
   `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "avatar_url" text`,

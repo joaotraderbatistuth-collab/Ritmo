@@ -81,7 +81,6 @@ import {
 } from "./verdadeiro-ou-mito";
 import {
   DEFAULT_MARKETPLACE_CATEGORIES,
-  seedMarketplaceListings,
   type MarketplaceKind,
   type MarketplaceListing,
 } from "./marketplace-regras";
@@ -1444,19 +1443,7 @@ export function parseState(raw: string | null): SimState {
             example: item.example === true,
             labels: sanitizeLabels(item.labels),
           }));
-        /* uma vez só: quem já tinha os anúncios de exemplo ganha
-           também o de "Outros", para ver a cor genérica no cartão;
-           quem apagou os exemplos não recebe nada de volta */
-        if (
-          parsed.categoryTagsSeeded !== true &&
-          listings.some((item) => item.example) &&
-          !listings.some((item) => item.id === "mk-outros-exemplo")
-        ) {
-          const outros = seedMarketplaceListings().find(
-            (item) => item.id === "mk-outros-exemplo",
-          );
-          if (outros) listings.push(outros);
-        }
+        /* aplicativo real: nenhum anúncio de exemplo é acrescentado */
         return listings;
       })(),
       marketplaceCategories: (() => {

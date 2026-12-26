@@ -336,14 +336,10 @@ export function SafetySettingsSection({
       >
         <ShieldCheck size={18} className="text-[var(--accent)]" aria-hidden />
         Segurança
-        <span className="rounded-full bg-[var(--gold-soft)] px-2.5 py-0.5 text-xs font-extrabold text-[var(--gold)]">
-          prévia do app real
-        </span>
       </h2>
       <p className="mt-0.5 text-sm leading-snug text-[var(--dim)]">
-        Bloquear e denunciar funcionam de verdade nesta simulação e ficam
-        salvos. No aplicativo de verdade, a denúncia entra na fila de
-        moderação: a equipe olha o conteúdo, pode remover, advertir ou
+        Bloquear e denunciar funcionam de verdade e ficam salvos. A
+        denúncia entra na fila de moderação: a equipe olha o conteúdo, pode remover, advertir ou
         suspender a conta em caso repetido — e quem denunciou nunca é
         identificado para a outra pessoa.
       </p>

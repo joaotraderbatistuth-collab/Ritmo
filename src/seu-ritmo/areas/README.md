@@ -142,6 +142,8 @@ seu módulo, com conteúdo idêntico ao de antes do fatiamento:
 | `areas/app-acoes-modo-menu.ts` | Modo Simples/Completo, menu "+" e voltar |
 | `areas/app-topo.tsx` | Topo, bolinha do Eu e aviso de novidade |
 | `areas/aviso-atualizacao.tsx` | Recado de abertura (Natal, Ano Novo e atualização até 28/12; some sozinho depois) |
+| `areas/limpar-exemplos.ts` | Tira exemplos da demonstração ao carregar o estado |
+| `areas/notificacoes-reais.ts` | Notificações de verdade (web push) em Eu → Geral |
 | `areas/app-abas.tsx` | Despacho das cinco abas |
 | `areas/app-menu-inferior.tsx` | Menu inferior e botão "+" |
 | `areas/app-sobreposicoes.tsx` | Telas sobrepostas (formulários, foco, ajuda) |
@@ -257,6 +259,8 @@ Conferência rápida de que nenhum módulo ficou fora do mapa
 - `areas/app-revisao-passo.ts`
 - `areas/app-sobreposicoes.tsx`
 - `areas/aviso-atualizacao.tsx`
+- `areas/limpar-exemplos.ts`
+- `areas/notificacoes-reais.ts`
 - `areas/app-topo.tsx`
 - `areas/app-voz-comandos.ts`
 - `areas/assistente-abertura-resumo.ts`
@@ -421,5 +425,7 @@ visual nem regra de produto:
 - `api.ts` — cliente das rotas `/api/seu-ritmo` (estado da conta) e `/api/seu-ritmo-ia` (plano da meta e assistente).
 - `areas/social-contrato.ts` — contrato da parte social real (operações e visão social que o servidor devolve).
 - `areas/social-ponte.ts` — compara o estado com o que o servidor já conhece e tira as operações; põe a resposta do servidor de volta no estado.
+- `areas/limpar-exemplos.ts` — ao carregar, tira do estado os exemplos da demonstração e dos conectores de prévia; o que a pessoa criou fica.
+- `areas/notificacoes-reais.ts` — liga, desliga e testa as notificações de verdade do aparelho (web push em /api/push).
 - `areas/social-sincronia.ts` — quando sincronizar (abrir, depois de cada mudança, a cada 25 s e ao voltar ao app).
 - `areas/jogos-regras.ts` — régua de pontos do quiz e do Verdadeiro ou Mito, usada pelas telas e pela parte social real.

@@ -26,10 +26,8 @@ import { isMasterEmail } from '../lib/admin-permissions.js';
 // e quem estiver em ADMIN_EMAILS (separados por vírgula). O master sempre tem todas as permissões.
 // IMPORTANTE: crie a conta do master assim que publicar, antes de divulgar o site.
 async function promoteIfAdminEmail<T extends { id: number; email: string; role?: string | null; subscriptionStatus?: string | null }>(user: T): Promise<T> {
-  const list = (process.env.ADMIN_EMAILS || '')
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
+  // 26/12/2026: ADMIN_EMAILS não promove mais ninguém. Administrador é só o master
+  // e quem ele cadastrar no painel (convite abaixo).
   const master = isMasterEmail(user.email, process.env.MASTER_ADMIN_EMAIL);
   // o master é sempre admin, ativo e sem período de teste (nunca fica desativado nem em trial)
   if (master) {
@@ -42,10 +40,6 @@ async function promoteIfAdminEmail<T extends { id: number; email: string; role?:
       return { ...user, ...fix } as T;
     }
     return user;
-  }
-  if (user.role !== 'admin' && list.includes(user.email.toLowerCase())) {
-    await updateUserRecord(user.id, { role: 'admin' });
-    return { ...user, role: 'admin' };
   }
   // e-mail cadastrado como administrador no painel (convite): vira admin com as permissões escolhidas
   if (user.role !== 'admin') {
@@ -135,12 +129,10 @@ export const Route = createFileRoute('/api/auth')({
             }
 
             // Fase de lançamento: número de contas limitado (padrão 50, ajustável pelo master no painel).
-            // O master, os e-mails de ADMIN_EMAILS e os administradores convidados sempre conseguem entrar.
+            // O master e os administradores convidados pelo painel sempre conseguem entrar.
             const lowerEmail = String(email).trim().toLowerCase();
-            const adminList = (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
             const isAdminEmail =
               isMasterEmail(lowerEmail, process.env.MASTER_ADMIN_EMAIL) ||
-              adminList.includes(lowerEmail) ||
               (await listAdminInvites()).some((i) => i.email.toLowerCase() === lowerEmail);
             let founder = false;
             if (!isAdminEmail) {

@@ -45,6 +45,8 @@ function SeuRitmoPagina() {
           codigoIndicacao: u.referralCode || '',
         });
         setEtapa('pronto');
+        // notificações de verdade: se a pessoa já deu permissão e não desligou, o aparelho fica inscrito
+        import('../lib/push-client.js').then((m) => m.autoEnablePush()).catch(() => {});
       })
       .catch(() => vivo && setEtapa('erro'));
     return () => {

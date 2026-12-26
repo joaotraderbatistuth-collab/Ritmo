@@ -83,6 +83,7 @@ import { criarAcoesAssistente } from "./areas/app-acoes-assistente";
 import { criarAcoesModoEMenu } from "./areas/app-acoes-modo-menu";
 import { AppTopo } from "./areas/app-topo";
 import { AvisoAtualizacao } from "./areas/aviso-atualizacao";
+import { limparExemplos } from "./areas/limpar-exemplos";
 import { AppAbas } from "./areas/app-abas";
 import { AppMenuInferior } from "./areas/app-menu-inferior";
 import { AppSobreposicoes } from "./areas/app-sobreposicoes";
@@ -169,7 +170,7 @@ export function App() {
   }
   return (
     <Sim
-      initial={comNomeDaConta(parseState(startFresh ? null : raw))}
+      initial={comNomeDaConta(limparExemplos(parseState(startFresh ? null : raw)))}
       initialVersion={saved.data?.version ?? 0}
     />
   );

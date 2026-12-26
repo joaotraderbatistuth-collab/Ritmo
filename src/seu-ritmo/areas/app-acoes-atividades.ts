@@ -341,9 +341,14 @@ export function useAcoesAtividades({ markHabitDone, stateRef, syncDayWithHabits,
   function toggleStravaConnection(): string {
     const s = stateRef.current;
     const connected = !s.stravaConnected;
+    /* aplicativo real: a conexão com o Strava ainda não existe; não
+       finge conectar nem traz atividade de exemplo */
+    if (connected) {
+      return "A conexão com o Strava chega em breve. Por enquanto, registre a atividade aqui no app: ela já marca hábito, meta e quadro do mesmo jeito.";
+    }
     if (!connected) {
       commit({ ...s, stravaConnected: false });
-      return "Strava desconectado nesta simulação. As atividades já registradas ficam; novas só entram se você lançar manual ou conectar de novo.";
+      return "Strava desconectado. As atividades já registradas ficam.";
     }
     /* ao conectar, se já há atividade do Strava de hoje, ela já
        marca hábito, meta e quadro na hora */
