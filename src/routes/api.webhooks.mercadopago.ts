@@ -5,7 +5,7 @@ import { checkRealPaymentStatus, reverseCommissionsForOrder, revokeSubscriptionA
 // ============================================================================
 // Webhook de notificações do Mercado Pago.
 // Configure esta URL em Mercado Pago > Suas integrações > Webhooks:
-//   https://meu-ritmo.netlify.app/api/webhooks/mercadopago
+//   https://seu-ritmo.netlify.app/api/webhooks/mercadopago
 //
 // Importante: mesmo que a assinatura (x-signature) não possa ser validada
 // (MERCADOPAGO_WEBHOOK_SECRET não configurada), NUNCA confiamos no corpo da

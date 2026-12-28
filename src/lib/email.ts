@@ -73,7 +73,7 @@ export async function sendRenewalReminderEmail(
   kind: 'trial' | 'subscription',
   daysLeft: number
 ): Promise<SendEmailResult> {
-  const appUrl = process.env.URL || 'https://meu-ritmo.netlify.app';
+  const appUrl = process.env.URL || 'https://seu-ritmo.netlify.app';
   const dias = daysLeft === 1 ? '1 dia' : `${daysLeft} dias`;
   const title = kind === 'trial' ? `Seu teste grátis acaba em ${dias}` : `Sua assinatura vence em ${dias}`;
   const body =

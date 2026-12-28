@@ -34,7 +34,7 @@ interface ChallengeView {
   nudge: string;
 }
 
-const linkFor = (code: string) => `${typeof location !== 'undefined' ? location.origin : 'https://meu-ritmo.netlify.app'}/app?desafio=${code}`;
+const linkFor = (code: string) => `${typeof location !== 'undefined' ? location.origin : 'https://seu-ritmo.netlify.app'}/app?desafio=${code}`;
 
 async function shareLink(code: string, title: string): Promise<string> {
   const url = linkFor(code);

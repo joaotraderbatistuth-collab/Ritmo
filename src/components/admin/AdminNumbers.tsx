@@ -174,7 +174,7 @@ export function NumbersTab() {
               ))}
             </tbody>
           </table>
-          <p className="text-[11px] text-slate-500 mt-3">Dica: divulgue com links como <code className="text-slate-300">meu-ritmo.netlify.app/vendas?utm_source=instagram</code> para saber qual rede traz mais assinantes.</p>
+          <p className="text-[11px] text-slate-500 mt-3">Dica: divulgue com links como <code className="text-slate-300">seu-ritmo.netlify.app/vendas?utm_source=instagram</code> para saber qual rede traz mais assinantes.</p>
         </Panel>
       </div>
 
