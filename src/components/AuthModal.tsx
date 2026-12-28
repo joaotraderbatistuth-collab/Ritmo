@@ -161,7 +161,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       : tab === 'register'
       ? founderOpen
         ? 'Garantir minha vaga de Fundador'
-        : 'Começar meus 7 dias grátis'
+        : 'Criar minha conta grátis'
       : resetStep === 'request'
       ? 'Enviar código por e-mail'
       : 'Salvar nova senha';
@@ -345,8 +345,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   Política de Privacidade
                 </a>
                 {founderOpen
-                  ? ', incluindo o acesso vitalício de Fundador (sem mensalidade) se a minha conta estiver entre as primeiras vagas; caso contrário, o teste grátis de 7 dias e a assinatura de R$ 39,90/mês depois dele.'
-                  : ', incluindo o teste grátis de 7 dias e a assinatura de R$ 39,90/mês depois dele.'} Autorizo o uso dos dados de bem-estar que eu registrar (hábitos, treinos, diário) só para o app funcionar para mim. Declaro ter 18 anos ou mais.
+                  ? ', incluindo o acesso vitalício de Fundador (sem mensalidade) se a minha conta estiver entre as primeiras vagas; caso contrário, o Modo Simples gratuito, 7 dias de teste do Completo e a assinatura opcional do Completo por R$ 39,90 a cada 30 dias.'
+                  : ', incluindo o Modo Simples gratuito, 7 dias de teste do Completo e a assinatura opcional do Completo por R$ 39,90 a cada 30 dias.'} Autorizo o uso dos dados de bem-estar que eu registrar (hábitos, atividades, revisões) só para o app funcionar para mim. Declaro ter 18 anos ou mais.
               </span>
             </label>
           )}
@@ -372,7 +372,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </button>
           )}
           {tab === 'register' && (
-            <p className="text-[11px] text-[#6e7681]">Sem cartão de crédito para começar. Cancele quando quiser.</p>
+            <p className="text-[11px] text-[#6e7681]">Sem cartão de crédito. O Modo Simples é grátis para sempre.</p>
           )}
         </div>
         </>
