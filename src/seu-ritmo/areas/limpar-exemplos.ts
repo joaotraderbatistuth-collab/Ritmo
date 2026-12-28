@@ -17,6 +17,7 @@
    Roda ao carregar; o próximo salvamento grava o estado limpo. Não
    mexe em nada se não houver exemplo. */
 import type { SimState } from "./estado";
+import { seedReviews } from "./revisao-regras";
 
 /* ids dos exemplos da demonstração (DEFAULT_STATE do protótipo v217) */
 const EXEMPLOS = {
@@ -94,6 +95,13 @@ export function limparExemplos(estado: SimState): SimState {
   if (nasceuDaDemonstracao(s)) {
     for (const [campo, ids] of Object.entries(EXEMPLOS)) {
       if (Array.isArray(any[campo])) any[campo] = semIds(any[campo], ids);
+    }
+    /* revisões de exemplo têm data relativa ao dia em que a demonstração
+       abriu: saem pelo texto, igual ao das sementes */
+    const assinatura = (r: any) => [r?.worthRepeating, r?.workedWell, r?.notes].map((t) => String(t ?? "")).join("|");
+    const textosExemplo = new Set(seedReviews().map(assinatura));
+    if (Array.isArray(any.reviews)) {
+      any.reviews = any.reviews.filter((r: any) => !textosExemplo.has(assinatura(r)));
     }
     if (Array.isArray(any.boards)) {
       any.boards = any.boards

@@ -93,7 +93,7 @@ export function AppTopo({ simpleMode, setAppMode, state, setVoiceSignal, voiceCo
           aria-label="Admin: abrir o painel administrativo"
           className="flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-[var(--gold)]/60 bg-[var(--gold-soft)] px-3 text-sm font-extrabold text-[var(--gold)]"
         >
-          <ShieldCheck size={15} strokeWidth={2.5} aria-hidden />
+          <ShieldCheck size={16} strokeWidth={2.5} aria-hidden />
           Admin
         </a>
       )}
