@@ -15,6 +15,7 @@ import { moderacaoSeuRitmo, moderarConteudoSeuRitmo, resolverDenunciaSeuRitmo, r
 import {
   findUserById,
   findUserByEmail,
+  createUserRecord,
   getAdminDashboardData,
   buildAdminExport,
   logAdminAction,
@@ -193,6 +194,10 @@ export const Route = createFileRoute('/api/admin')({
               newEmail = email;
             }
             if (manualPassword && String(manualPassword).length < 6) return fail('A nova senha deve ter ao menos 6 caracteres.', 400);
+            // trocar o e-mail (transferir a conta) e dar dias de teste (liberar sem pagar) é só do principal
+            if (!isMaster && (newEmail || extendTrialDays)) {
+              return fail('Trocar o e-mail da conta e dar dias de teste é só do administrador principal.', 403);
+            }
             const days = extendTrialDays ? Number(extendTrialDays) : undefined;
             if (days !== undefined && (!Number.isFinite(days) || days < 1 || days > 365)) return fail('Dias extras de teste: de 1 a 365.', 400);
 
@@ -210,6 +215,26 @@ export const Route = createFileRoute('/api/admin')({
               senhaRedefinida: Boolean(manualPassword),
             });
             return Response.json({ success: true, message: 'Dados do usuário atualizados.', user: updated });
+          }
+
+          // 1b. Criar usuário comum (administração básica). Entra com o teste normal de 7 dias,
+          //     sem acesso pago: liberar pagamento é só do principal.
+          if (action === 'create_user') {
+            const nome = String(body.name || '').trim();
+            const mail = String(body.email || '').trim().toLowerCase();
+            const senha = String(body.password || '');
+            if (nome.length < 2) return fail('Informe o nome da pessoa.', 400);
+            if (!EMAIL_RE.test(mail)) return fail('Informe um e-mail válido.', 400);
+            if (senha.length < 8) return fail('A senha provisória deve ter ao menos 8 caracteres.', 400);
+            if (await findUserByEmail(mail)) return fail('Já existe uma conta com este e-mail.', 409);
+            const criado = await createUserRecord({
+              name: nome.slice(0, 80),
+              email: mail,
+              passwordHash: await hashPassword(senha),
+              referralCode: 'RITMO-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+            });
+            await logAdminAction(user, 'criar_usuario', { type: 'usuario', id: criado?.id }, { email: mail });
+            return Response.json({ success: true, message: 'Usuário criado. Envie a senha provisória à pessoa por um canal seguro.' });
           }
 
           // 2. Ativar / desativar usuário

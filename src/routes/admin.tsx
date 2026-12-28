@@ -5,6 +5,7 @@ import {
   Flame, Users, CreditCard, Ticket, Wallet, LayoutDashboard, Search, X, AlertCircle, CheckCircle2,
   ShieldCheck, Download, History, Network, UserCog, Gift, Power, RotateCcw, Pencil, Flag,
   Copy, Paperclip, FileText, Mail, BarChart3, Bug, BellRing, Sparkles, Hourglass, Coins,
+  Plus,
 } from 'lucide-react';
 import { NumbersTab, ErrorsTab } from '../components/admin/AdminNumbers.js';
 import { NotifyTab } from '../components/admin/AdminNotify.js';
@@ -361,6 +362,7 @@ function UsersTab({ users, act, canManage, isMaster, me }: { users: any[]; act: 
   const [granting, setGranting] = useState<any>(null);
   const [viewing, setViewing] = useState<any>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
   const SIZE = 50;
 
   const filtered = useMemo(
@@ -390,7 +392,8 @@ function UsersTab({ users, act, canManage, isMaster, me }: { users: any[]; act: 
           <option value="admin">Administradores</option>
         </select>
         <span className="text-xs text-slate-500 self-center">{filtered.length} usuário(s)</span>
-        <button className={`${btnGhost} ml-auto inline-flex items-center gap-1.5`} onClick={() => setSummaryOpen(true)}><Sparkles className="w-4 h-4 text-emerald-400" /> Perfil do público</button>
+        {canManage && <button className={`${btnPrimary} ml-auto inline-flex items-center gap-1.5`} onClick={() => setCreating(true)}><Plus className="w-4 h-4" /> Criar usuário</button>}
+        <button className={`${btnGhost} ${canManage ? '' : 'ml-auto'} inline-flex items-center gap-1.5`} onClick={() => setSummaryOpen(true)}><Sparkles className="w-4 h-4 text-emerald-400" /> Perfil do público</button>
       </div>
       <p className="text-[11px] text-slate-500 -mt-2 mb-3">Toque no nome de um usuário para ver a ficha completa, com gostos, renda e interesses da pesquisa.</p>
 
@@ -426,7 +429,7 @@ function UsersTab({ users, act, canManage, isMaster, me }: { users: any[]; act: 
                     ) : (
                       <>
                         <button className="text-emerald-400 hover:underline inline-flex items-center gap-1" onClick={() => setEditing(u)}><Pencil className="w-3.5 h-3.5" />Editar</button>
-                        <button className="text-sky-300 hover:underline inline-flex items-center gap-1" onClick={() => setGranting(u)}><Gift className="w-3.5 h-3.5" />Acesso grátis</button>
+                        {isMaster && <button className="text-sky-300 hover:underline inline-flex items-center gap-1" onClick={() => setGranting(u)}><Gift className="w-3.5 h-3.5" />Acesso grátis</button>}
                         {suspended ? (
                           <button className="text-emerald-300 hover:underline inline-flex items-center gap-1" onClick={() => act({ action: 'set_user_active', targetUserId: u.id, active: true })}><RotateCcw className="w-3.5 h-3.5" />Reativar</button>
                         ) : (
@@ -455,7 +458,8 @@ function UsersTab({ users, act, canManage, isMaster, me }: { users: any[]; act: 
         </div>
       )}
 
-      {editing && <EditUserModal user={editing} act={act} onClose={() => setEditing(null)} />}
+      {editing && <EditUserModal user={editing} act={act} isMaster={isMaster} onClose={() => setEditing(null)} />}
+      {creating && <CreateUserModal act={act} onClose={() => setCreating(false)} />}
       {granting && <GrantModal user={granting} act={act} onClose={() => setGranting(null)} />}
       {viewing && <UserDetailModal user={viewing} onClose={() => setViewing(null)} />}
       {summaryOpen && <SurveySummaryModal totalUsers={users.length} onClose={() => setSummaryOpen(false)} />}
@@ -463,7 +467,34 @@ function UsersTab({ users, act, canManage, isMaster, me }: { users: any[]; act: 
   );
 }
 
-function EditUserModal({ user, act, onClose }: { user: any; act: Act; onClose: () => void }) {
+function CreateUserModal({ act, onClose }: { act: Act; onClose: () => void }) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setBusy(true);
+    const ok = await act({ action: 'create_user', name, email, password });
+    setBusy(false);
+    if (ok) onClose();
+  };
+  return (
+    <Modal title="Criar usuário" onClose={onClose}>
+      <p className="text-xs text-slate-400 mb-3">A conta nasce com o teste normal de 7 dias. Liberar acesso pago é só do administrador principal.</p>
+      <div className="space-y-3">
+        <label className="block text-xs text-slate-400">Nome<input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label className="block text-xs text-slate-400">E-mail<input className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <label className="block text-xs text-slate-400">Senha provisória (mínimo 8 caracteres)<input className={inputCls} type="text" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" /></label>
+        <div className="flex justify-end gap-2 pt-2">
+          <button className={btnGhost} onClick={onClose}>Cancelar</button>
+          <button className={btnPrimary} onClick={save} disabled={busy}>Criar</button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function EditUserModal({ user, act, isMaster, onClose }: { user: any; act: Act; isMaster: boolean; onClose: () => void }) {
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [extend, setExtend] = useState('');
@@ -472,7 +503,14 @@ function EditUserModal({ user, act, onClose }: { user: any; act: Act; onClose: (
 
   const save = async () => {
     setBusy(true);
-    const ok = await act({ action: 'update_user', targetUserId: user.id, name, email, extendTrialDays: extend || undefined, manualPassword: password || undefined });
+    const ok = await act({
+      action: 'update_user',
+      targetUserId: user.id,
+      name,
+      email: isMaster ? email : undefined,
+      extendTrialDays: isMaster ? extend || undefined : undefined,
+      manualPassword: password || undefined,
+    });
     setBusy(false);
     if (ok) onClose();
   };
@@ -480,8 +518,14 @@ function EditUserModal({ user, act, onClose }: { user: any; act: Act; onClose: (
     <Modal title="Editar usuário" onClose={onClose}>
       <div className="space-y-3">
         <label className="block text-xs text-slate-400">Nome<input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <label className="block text-xs text-slate-400">E-mail<input className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        <label className="block text-xs text-slate-400">Dar mais dias de teste (1 a 365)<input className={inputCls} type="number" min={1} max={365} value={extend} onChange={(e) => setExtend(e.target.value)} placeholder="Ex.: 7" /></label>
+        {isMaster ? (
+          <>
+            <label className="block text-xs text-slate-400">E-mail<input className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+            <label className="block text-xs text-slate-400">Dar mais dias de teste (1 a 365)<input className={inputCls} type="number" min={1} max={365} value={extend} onChange={(e) => setExtend(e.target.value)} placeholder="Ex.: 7" /></label>
+          </>
+        ) : (
+          <p className="text-[11px] text-slate-500">Trocar o e-mail da conta e dar dias de teste é só do administrador principal.</p>
+        )}
         <label className="block text-xs text-slate-400">Nova senha (deixe em branco para não mudar)<input className={inputCls} type="text" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 6 caracteres" autoComplete="off" /></label>
         <div className="flex justify-end gap-2 pt-2">
           <button className={btnGhost} onClick={onClose}>Cancelar</button>

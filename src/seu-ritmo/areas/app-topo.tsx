@@ -5,7 +5,7 @@ import { carregarEu, precarregar } from "./carregamento-sob-demanda";
 import { Avatar, myInitials, myPhoto } from "./compartilhado";
 import type { AppMode, SimState } from "./estado";
 import type { Tab } from "./navegacao-e-voz";
-import { Bell, Flame, Mic, Search } from "lucide-react";
+import { Bell, Flame, Mic, Search, ShieldCheck } from "lucide-react";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 
 export interface AppTopoProps {
@@ -41,8 +41,9 @@ export function AppTopo({ simpleMode, setAppMode, state, setVoiceSignal, voiceCo
           bônus e descontos (prévia nesta simulação). Bem
           fininho (20/12/2026): não rouba espaço do topo,
           sem apertar leitura nem toque */}
+      <div className="flex w-full items-center gap-1.5">
       <div
-        className="grid w-full grid-cols-2 gap-0.5 rounded-full border border-[var(--border)] bg-[var(--surface)] p-0.5"
+        className="grid min-w-0 flex-1 grid-cols-2 gap-0.5 rounded-full border border-[var(--border)] bg-[var(--surface)] p-0.5"
         role="group"
         aria-label="Modo de uso: Simples gratuito ou Completo"
       >
@@ -82,6 +83,20 @@ export function AppTopo({ simpleMode, setAppMode, state, setVoiceSignal, voiceCo
             {contaReal().temCompleto ? (contaReal().situacao === "trial" ? "teste" : "ativo") : "assinar"}
           </span>
         </button>
+      </div>
+      {/* Aplicativo real (28/12/2026, pedido do João): conta
+          administradora ganha a bandeirinha Admin ao lado do
+          Simples/Completo; tocar abre o painel administrativo */}
+      {contaReal().admin && (
+        <a
+          href="/admin"
+          aria-label="Admin: abrir o painel administrativo"
+          className="flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-[var(--gold)]/60 bg-[var(--gold-soft)] px-3 text-sm font-extrabold text-[var(--gold)]"
+        >
+          <ShieldCheck size={15} strokeWidth={2.5} aria-hidden />
+          Admin
+        </a>
+      )}
       </div>
       <div className="flex w-full items-center gap-2">
       <span className="logo-tile flex h-9 w-9 items-center justify-center rounded-xl">

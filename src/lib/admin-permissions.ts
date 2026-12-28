@@ -1,8 +1,13 @@
 // Permissões do painel de administração — lógica PURA (sem banco, sem React).
 // Regras:
-//  - O administrador MASTER (e-mail definido abaixo ou na variável MASTER_ADMIN_EMAIL) tem tudo
-//    e é o único que cria outros administradores e escolhe o que cada um enxerga e pode fazer.
-//  - Cada administrador comum tem só as permissões marcadas pelo master.
+//  - O administrador MASTER (principal) é só o e-mail abaixo (decisão do João, 26 e 28/12/2026;
+//    a variável MASTER_ADMIN_EMAIL não troca mais). Ele tem tudo e é o ÚNICO que:
+//    envia notificações, libera pagamento (acesso grátis, dias de teste, saques, estornos),
+//    troca o e-mail de uma conta e cadastra/gere outros administradores.
+//  - Cada administrador comum tem só as permissões marcadas pelo master, dentro da
+//    administração básica: moderar (apagar comentário), cupons, criar e editar usuários,
+//    ver valores e vendas, afiliados, planilhas, auditoria e erros. Nada que mexa em dinheiro
+//    ou na lógica do app.
 //  - Administrador antigo (sem permissões salvas) mantém acesso operacional completo,
 //    mas nunca gerencia administradores.
 
@@ -12,17 +17,17 @@ export const PERMISSIONS = [
   { key: 'overview', label: 'Visão geral', description: 'Ver número de usuários, assinantes, cadastros e engajamento.' },
   { key: 'finance', label: 'Valores e vendas', description: 'Ver receita, pagamentos, ticket médio e comissões geradas.' },
   { key: 'users_view', label: 'Ver usuários', description: 'Ver a lista de usuários e seus dados de cadastro.' },
-  { key: 'users_manage', label: 'Gerir usuários', description: 'Editar, ativar/desativar, dar acesso grátis e redefinir senha.' },
+  { key: 'users_manage', label: 'Gerir usuários', description: 'Criar usuário, editar nome, ativar/desativar e redefinir senha. (Acesso grátis, dias de teste e troca de e-mail são só do administrador principal.)' },
   { key: 'coupons', label: 'Cupons', description: 'Criar, ativar/desativar e excluir cupons de desconto.' },
   { key: 'affiliates', label: 'Afiliados', description: 'Ver o ranking de afiliados e a rede de indicações.' },
-  { key: 'withdrawals', label: 'Saques', description: 'Aprovar, pagar ou recusar saques de afiliados.' },
-  { key: 'refunds', label: 'Estornos', description: 'Estornar pedidos (reverte as comissões e pode encerrar o acesso).' },
+  { key: 'withdrawals', label: 'Saques', description: 'Aprovar, pagar ou recusar saques de afiliados. Só o administrador principal.' },
+  { key: 'refunds', label: 'Estornos', description: 'Estornar pedidos (reverte as comissões e pode encerrar o acesso). Só o administrador principal.' },
   { key: 'exports', label: 'Planilhas', description: 'Baixar planilhas de dados (usuários, vendas, comissões...).' },
   { key: 'moderation', label: 'Moderação', description: 'Analisar denúncias do Seu Ritmo (Juntos, Praça, Marketplace) e do Feed antigo, remover conteúdo, silenciar usuários e suspender Ritus.' },
   { key: 'audit', label: 'Auditoria', description: 'Ver o histórico de tudo o que os administradores fizeram.' },
   { key: 'errors', label: 'Erros do sistema', description: 'Ver os erros que aconteceram no app e no servidor e marcar como resolvidos.' },
-  { key: 'notifications', label: 'Enviar notificações', description: 'Mandar notificações para o celular: teste para si, para uma pessoa ou para todos.' },
-  { key: 'admins_create', label: 'Cadastrar administradores', description: 'Adicionar novos e-mails como administrador, só com as permissões que ele mesmo tem.' },
+  { key: 'notifications', label: 'Enviar notificações', description: 'Mandar notificações para o celular: teste para si, para uma pessoa ou para todos. Só o administrador principal.' },
+  { key: 'admins_create', label: 'Cadastrar administradores', description: 'Adicionar novos e-mails como administrador. Só o administrador principal.' },
 ] as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[number]['key'];
@@ -32,9 +37,9 @@ export const ALL_PERMISSION_KEYS: PermissionKey[] = PERMISSIONS.map((p) => p.key
 
 export const PERMISSION_TEMPLATES: { id: string; label: string; permissions: PermissionKey[] }[] = [
   { id: 'suporte', label: 'Suporte', permissions: ['overview', 'users_view', 'users_manage', 'moderation'] },
-  { id: 'financeiro', label: 'Financeiro', permissions: ['overview', 'finance', 'affiliates', 'withdrawals', 'refunds', 'exports'] },
+  { id: 'financeiro', label: 'Financeiro (só ver)', permissions: ['overview', 'finance', 'affiliates', 'exports'] },
   { id: 'marketing', label: 'Marketing', permissions: ['overview', 'coupons', 'affiliates'] },
-  { id: 'total', label: 'Tudo (sem gerir administradores)', permissions: ALL_PERMISSION_KEYS.filter((k) => k !== 'notifications') },
+  { id: 'total', label: 'Administração básica completa', permissions: ['overview', 'finance', 'users_view', 'users_manage', 'coupons', 'affiliates', 'exports', 'moderation', 'audit', 'errors'] },
 ];
 
 const isKey = (v: unknown): v is PermissionKey => typeof v === 'string' && (ALL_PERMISSION_KEYS as string[]).includes(v);
@@ -56,11 +61,11 @@ export function normalizePermissions(raw: unknown): PermissionKey[] {
 }
 
 export function serializePermissions(list: unknown): string {
-  return JSON.stringify(normalizePermissions(list).filter((k) => k !== 'notifications'));
+  return JSON.stringify(normalizePermissions(list).filter((k) => !MASTER_ONLY.includes(k)));
 }
 
 /** Permissões que só o master tem (nunca vão para outro administrador). Decisão de 26/12/2026. */
-export const MASTER_ONLY: PermissionKey[] = ['notifications'];
+export const MASTER_ONLY: PermissionKey[] = ['notifications', 'withdrawals', 'refunds', 'admins_create'];
 
 /** E-mail master: fixo em DEFAULT_MASTER_EMAIL. A variável MASTER_ADMIN_EMAIL não troca mais o master
  *  (decisão de 26/12/2026: por enquanto, só esse e-mail é administrador de nascença). */
@@ -92,7 +97,7 @@ export function effectivePermissions(user: AdminLike, configured?: string | null
     user.adminPermissions === null || user.adminPermissions === undefined || user.adminPermissions === ''
       ? [...ALL_PERMISSION_KEYS]
       : normalizePermissions(user.adminPermissions);
-  // enviar notificações é só do master
+  // o que é só do principal nunca vai para outro administrador
   return base.filter((k) => !MASTER_ONLY.includes(k));
 }
 
@@ -104,7 +109,8 @@ export function can(perms: readonly string[], p: AdminPermission): boolean {
 export const ACTION_PERMISSION: Record<string, AdminPermission> = {
   update_user: 'users_manage',
   set_user_active: 'users_manage',
-  grant_access: 'users_manage',
+  grant_access: 'admins_manage', // liberar acesso sem pagamento: só o principal
+  create_user: 'users_manage',
   create_coupon: 'coupons',
   toggle_coupon: 'coupons',
   delete_coupon: 'coupons',
