@@ -6,4 +6,4 @@ Disallow: /app
 Disallow: /app-antigo
 Disallow: /checkout
 
-Sitemap: https://meu-ritmo.netlify.app/sitemap.xml
+Sitemap: https://seu-ritmo.netlify.app/sitemap.xml

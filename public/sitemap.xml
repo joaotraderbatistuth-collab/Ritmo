@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://meu-ritmo.netlify.app/</loc></url>
-  <url><loc>https://meu-ritmo.netlify.app/vendas</loc></url>
-  <url><loc>https://meu-ritmo.netlify.app/tutorial</loc></url>
-  <url><loc>https://meu-ritmo.netlify.app/termos</loc></url>
-  <url><loc>https://meu-ritmo.netlify.app/privacidade</loc></url>
+  <url><loc>https://seu-ritmo.netlify.app/</loc></url>
+  <url><loc>https://seu-ritmo.netlify.app/vendas</loc></url>
+  <url><loc>https://seu-ritmo.netlify.app/tutorial</loc></url>
+  <url><loc>https://seu-ritmo.netlify.app/termos</loc></url>
+  <url><loc>https://seu-ritmo.netlify.app/privacidade</loc></url>
 </urlset>

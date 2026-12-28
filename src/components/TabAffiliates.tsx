@@ -26,7 +26,7 @@ export const TabAffiliates: React.FC<TabAffiliatesProps> = ({
   const fullShareUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}/vendas?ref=${affiliateStats.referralCode}`
-      : `https://meu-ritmo.netlify.app/vendas?ref=${affiliateStats.referralCode}`;
+      : `https://seu-ritmo.netlify.app/vendas?ref=${affiliateStats.referralCode}`;
 
   const handleCopyLink = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
