@@ -10,6 +10,21 @@ import {
 } from '../lib/server-db.js';
 import { isMercadoPagoConfigured } from '../lib/mercadopago.js';
 
+/** Pagamento de DEMONSTRAÇÃO só no computador de desenvolvimento (localhost) ou com
+ *  PAGAMENTO_SIMULADO=1 de propósito. No site de verdade, sem Mercado Pago configurado,
+ *  ninguém consegue "pagar de mentira" e ganhar o Completo (28/12/2026). */
+function demonstracaoPermitida(request: Request): boolean {
+  if (process.env.PAGAMENTO_SIMULADO === '1') return true;
+  try {
+    const host = new URL(request.url).hostname;
+    return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+  } catch {
+    return false;
+  }
+}
+const PAGAMENTO_EM_CONFIGURACAO =
+  'O pagamento está sendo configurado e abre em breve. Enquanto isso, o seu teste e o Modo Simples continuam liberados.';
+
 export const Route = createFileRoute('/api/checkout')({
   server: {
     handlers: {
@@ -36,6 +51,7 @@ export const Route = createFileRoute('/api/checkout')({
             amountCents: 3990,
             invoices: [],
             mercadoPagoEnabled: isMercadoPagoConfigured(),
+            pagamentoDisponivel: isMercadoPagoConfigured() || demonstracaoPermitida(request),
           });
         }
 
@@ -45,7 +61,11 @@ export const Route = createFileRoute('/api/checkout')({
         const subInfo = await getUserSubscriptionAndInvoices(payload.userId);
         if (!subInfo) return Response.json({ error: 'Usuário não encontrado' }, { status: 404 });
 
-        return Response.json({ ...subInfo, mercadoPagoEnabled: isMercadoPagoConfigured() });
+        return Response.json({
+          ...subInfo,
+          mercadoPagoEnabled: isMercadoPagoConfigured(),
+          pagamentoDisponivel: isMercadoPagoConfigured() || demonstracaoPermitida(request),
+        });
       },
 
       POST: async ({ request }) => {
@@ -64,7 +84,14 @@ export const Route = createFileRoute('/api/checkout')({
           // 1. CRIAR PEDIDO (Pix real via Mercado Pago, Checkout Pro, ou simulado)
           if (action === 'create_order') {
             const { paymentMethod, couponCode } = body;
+            if (!isMercadoPagoConfigured() && !demonstracaoPermitida(request)) {
+              return Response.json({ error: PAGAMENTO_EM_CONFIGURACAO }, { status: 503 });
+            }
             const payment = await createCheckoutPayment(userId, paymentMethod || 'pix', couponCode || undefined);
+            // o Mercado Pago falhou e o pedido caiu para demonstração: no site de verdade, não serve
+            if ((payment as any)?.isSimulated && !demonstracaoPermitida(request)) {
+              return Response.json({ error: 'Não conseguimos gerar o pagamento agora. Tente de novo em alguns minutos.' }, { status: 502 });
+            }
             return Response.json({ success: true, order: payment });
           }
 
@@ -82,6 +109,9 @@ export const Route = createFileRoute('/api/checkout')({
             const order = subInfo?.invoices.find((inv: any) => inv.orderReference === orderReference);
             if (!order || order.userId !== userId) {
               return Response.json({ error: 'Pedido não encontrado para este usuário.' }, { status: 404 });
+            }
+            if (order.isSimulated && !demonstracaoPermitida(request)) {
+              return Response.json({ error: PAGAMENTO_EM_CONFIGURACAO }, { status: 403 });
             }
             if (!order.isSimulated) {
               return Response.json(

@@ -269,8 +269,8 @@ export function ComunidadesLista({ search, state, myCommunities, openCommunity, 
           todas as áreas; ordem da Praça mantida) */}
       {part === "marketplace" ? (
         <BotaoAdicionarTopo
-          label="Anunciar na prévia"
-          ariaLabel="Anunciar na prévia do Marketplace: vai direto ao formulário de novo anúncio; venda de verdade ainda não acontece"
+          label="Anunciar"
+          ariaLabel="Anunciar no Marketplace: vai direto ao formulário de novo anúncio"
           onClick={() => setMarketplaceFormSignal((v) => v + 1)}
         />
       ) : (

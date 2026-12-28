@@ -226,7 +226,7 @@ function RitmoApp() {
         setAffiliateStats((prev) => ({
           ...prev,
           referralCode: authData.user.referralCode,
-          referralLink: `/?ref=${authData.user.referralCode}`,
+          referralLink: `/vendas?ref=${authData.user.referralCode}`,
         }));
       } else {
         // Sem sessão válida: o painel é privado, volta para o login.

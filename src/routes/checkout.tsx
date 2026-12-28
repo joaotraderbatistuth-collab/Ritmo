@@ -504,6 +504,18 @@ function CheckoutPage() {
 
           {/* Payment Checkout Form & Methods */}
           <div className="lg:col-span-7 space-y-6">
+            {subData && subData.pagamentoDisponivel === false ? (
+            <div className="bg-[#161b22] border border-amber-500/40 rounded-2xl p-6 sm:p-8 shadow-xl">
+              <h3 className="text-lg font-bold text-white mb-2">Pagamento em configuração</h3>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                O pagamento por Pix e cartão abre em breve. Enquanto isso, o seu teste e o Modo Simples continuam liberados, e nada do que você
+                registrou se perde.
+              </p>
+              <a href="/app" className="mt-5 inline-flex items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950">
+                Voltar para o meu Ritmo
+              </a>
+            </div>
+            ) : (
             <div className="bg-[#161b22] border border-[#30363d] rounded-2xl p-6 sm:p-8 shadow-xl">
               <h3 className="text-lg font-bold text-white mb-4">Escolha a Forma de Pagamento</h3>
 
@@ -763,6 +775,7 @@ function CheckoutPage() {
                 </form>
               )}
             </div>
+            )}
 
             {/* Invoices History Table */}
             <div className="bg-[#161b22] border border-[#30363d] rounded-2xl p-6 shadow-xl">

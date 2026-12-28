@@ -738,7 +738,7 @@ export function FerramentasAtividades({ state, activitySummary, setView, activit
             <button
               type="button"
               onClick={() => setActivityNotice(onToggleStrava())}
-              aria-label={state.stravaConnected ? "Desconectar o Strava nesta simulação" : "Conectar Strava"}
+              aria-label={state.stravaConnected ? "Desconectar o Strava" : "Conectar Strava"}
               className={
                 state.stravaConnected
                   ? "min-h-11 rounded-full bg-[var(--surface-2)] px-4 text-sm font-semibold text-[var(--dim)]"

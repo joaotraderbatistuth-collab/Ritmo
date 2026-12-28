@@ -165,8 +165,7 @@ export function PointsTable() {
    ou além na planta (por volta de 4 meses de constância — os níveis
    do começo celebram sem cupom) ou fechar 12 semanas seguidas sem
    quebrar a corrente de um mesmo hábito (3 meses), e depois a cada
-   12 semanas seguidas a mais. Na simulação, as recompensas são
-   exemplos ilustrativos de parceiros. */
+   12 semanas seguidas a mais. */
 export const CHEST_MIN_LEVEL_INDEX = 4; // Ramo
 export const CHEST_CHAIN_WEEKS = 12;
 export interface ChestReward {
@@ -182,15 +181,15 @@ export interface RewardChest {
   reward: ChestReward;
 }
 
+/* Aplicativo real (28/12/2026): só recompensas que funcionam de
+   verdade — cupons do próprio Ritmo, criados no banco pelo
+   schema-sync e aceitos no pagamento do Completo. Sem parceiros de
+   exemplo. */
 export const CHEST_REWARDS: ChestReward[] = [
-  { title: "15% OFF em loja de esporte parceira", detail: "Cupom de parceiro (exemplo ilustrativo)", code: "RITMO15" },
-  { title: "20% de desconto no Seu Ritmo", detail: "Desconto no aplicativo (exemplo ilustrativo)", code: "PLANTA20" },
-  { title: "7 dias grátis do plano premium", detail: "Dias grátis no aplicativo (exemplo ilustrativo)", code: "7DIASRITMO" },
-  { title: "10% OFF em alimentação saudável parceira", detail: "Cupom de parceiro (exemplo ilustrativo)", code: "SAUDE10" },
-  { title: "1 mês com 50% de desconto no app", detail: "Promoção do aplicativo (exemplo ilustrativo)", code: "RITMO50" },
-  { title: "Frete grátis em parceiro de bem-estar", detail: "Cupom de parceiro (exemplo ilustrativo)", code: "BEMESTAR" },
-  { title: "25% OFF em parceiro de corrida", detail: "Cupom de parceiro (exemplo ilustrativo)", code: "CORRE25" },
-  { title: "14 dias grátis do plano premium", detail: "Dias grátis no aplicativo (exemplo ilustrativo)", code: "14DIAS" },
+  { title: "20% de desconto no Completo", detail: "Cupom do Ritmo: use no pagamento do Completo", code: "PLANTA20" },
+  { title: "15% de desconto no Completo", detail: "Cupom do Ritmo: use no pagamento do Completo", code: "RITMO15" },
+  { title: "30% de desconto no Completo", detail: "Cupom do Ritmo: use no pagamento do Completo", code: "CONSTANCIA30" },
+  { title: "50% de desconto num mês do Completo", detail: "Cupom do Ritmo: use no pagamento do Completo", code: "RITMO50" },
 ];
 
 /** Ilustração simples do baú, fechado ou aberto com o brilho da recompensa. */

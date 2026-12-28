@@ -470,8 +470,10 @@ export function affiliateCode(_state: SimState): string {
 export function linkDeIndicacao(): string {
   const codigo = contaReal().codigoIndicacao;
   /* mesmo formato do link que o programa de afiliados já usa: a
-     atribuição da indicação segue igual (página inicial com ?ref=) */
-  return `${typeof window !== "undefined" ? window.location.origin : ""}/${codigo ? `?ref=${encodeURIComponent(codigo)}` : ""}`;
+     atribuição da indicação segue igual (?ref= guardado no aparelho).
+     28/12/2026: o link leva à página de vendas do app novo, que
+     explica o Simples grátis e o Completo e guarda o código. */
+  return `${typeof window !== "undefined" ? window.location.origin : ""}/vendas${codigo ? `?ref=${encodeURIComponent(codigo)}` : ""}`;
 }
 
 export function AfiliadosArea({

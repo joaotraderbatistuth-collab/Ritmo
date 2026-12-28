@@ -557,8 +557,7 @@ export function Evolution(props: {
             </p>
           )}
           <p className="mt-3 text-xs leading-relaxed text-[var(--dim)]">
-            Nesta simulação, cupons e descontos são exemplos ilustrativos de como parceiros
-            poderiam recompensar sua constância.
+            O cupom vale no pagamento do Completo: copie o código e use na hora de assinar.
           </p>
         </section>
               </>

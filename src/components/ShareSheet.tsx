@@ -65,7 +65,7 @@ export const ShareSheet: React.FC<{ person: StoryPerson | null; referralCode: st
     setStoryDone(false);
     setPreview('');
     blob.current = null;
-    const fallback = `${window.location.origin}/?ref=${encodeURIComponent(referralCode)}`;
+    const fallback = `${window.location.origin}/vendas?ref=${encodeURIComponent(referralCode)}`;
     (async () => {
       let link = fallback;
       let slug = '';

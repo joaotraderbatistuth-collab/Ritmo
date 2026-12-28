@@ -242,10 +242,10 @@ export function MarketplaceSection({
     setSearch("");
     setNotice(
       kind === "servico"
-        ? "Serviço anunciado na prévia! Ele aparece aqui no Marketplace, no cartão verde, para a comunidade encontrar."
+        ? "Serviço anunciado! Ele aparece aqui no Marketplace, no cartão verde, para a comunidade encontrar."
         : kind === "produto"
-          ? "Produto anunciado na prévia! Ele aparece aqui no Marketplace, no cartão azul, para a comunidade encontrar."
-          : "Anúncio publicado na prévia, em Outros! Ele aparece aqui no Marketplace, no cartão cinza, para a comunidade encontrar.",
+          ? "Produto anunciado! Ele aparece aqui no Marketplace, no cartão azul, para a comunidade encontrar."
+          : "Anúncio publicado em Outros! Ele aparece aqui no Marketplace, no cartão cinza, para a comunidade encontrar.",
     );
   }
 
@@ -333,11 +333,11 @@ export function MarketplaceSection({
         <button
           type="button"
           aria-expanded={formOpen}
-          aria-label="Anunciar na prévia do Marketplace: testar serviço, produto ou outros aqui dentro; venda de verdade ainda não acontece"
+          aria-label="Anunciar no Marketplace: serviço, produto ou outros"
           onClick={() => setFormOpen((v) => !v)}
           className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--surface)] px-4 text-sm font-bold text-[var(--gold)] ring-1 ring-[var(--gold)]/50"
         >
-          <Plus size={16} strokeWidth={3} aria-hidden /> Anunciar na prévia
+          <Plus size={16} strokeWidth={3} aria-hidden /> Anunciar
         </button>
       </div>
 
@@ -351,11 +351,11 @@ export function MarketplaceSection({
       {formOpen && (
         <section
           id="criar-anuncio"
-          aria-label="Novo anúncio na prévia do Marketplace"
+          aria-label="Novo anúncio no Marketplace"
           className="anim-rise mt-4 rounded-3xl border border-[var(--accent)]/50 bg-[var(--surface)] px-4 py-4"
         >
           <h3 className="text-lg font-extrabold" style={{ fontFamily: "var(--font-display)" }}>
-            Novo anúncio na prévia
+            Novo anúncio
           </h3>
           <form
             className="mt-3"
@@ -651,7 +651,7 @@ export function MarketplaceSection({
                 ariaLabel={
                   isMine
                     ? `${listing.title}, seu anúncio, ${kindInfo.label}, ${listing.priceLabel}`
-                    : `${listing.title}, ${kindInfo.label}, ${listing.priceLabel}${listing.example ? ", anúncio de exemplo" : ""}. ${interested ? "Interesse enviado na prévia; toque para retirar." : "Toque para ter interesse na prévia."}`
+                    : `${listing.title}, ${kindInfo.label}, ${listing.priceLabel}${listing.example ? ", anúncio de exemplo" : ""}. ${interested ? "Interesse enviado; toque para retirar." : "Toque para avisar que tem interesse: quem anunciou recebe uma mensagem sua."}`
                 }
                 onClick={isMine ? () => {} : () => toggleInterest(listing)}
                 below={
@@ -702,8 +702,8 @@ export function MarketplaceSection({
                         aria-pressed={interested}
                         aria-label={
                           interested
-                            ? `Interesse enviado na prévia em ${listing.title}. Toque para retirar o interesse.`
-                            : `Tenho interesse em ${listing.title}, na prévia do Marketplace`
+                            ? `Interesse enviado em ${listing.title}. Toque para retirar o interesse.`
+                            : `Tenho interesse em ${listing.title}: quem anunciou recebe uma mensagem sua`
                         }
                         onClick={() => toggleInterest(listing)}
                         className={`flex h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-extrabold ${
@@ -852,8 +852,8 @@ export function MarketplaceSection({
                     aria-pressed={interested}
                     aria-label={
                       interested
-                        ? `Interesse enviado na prévia em ${listing.title}. Toque para retirar o interesse.`
-                        : `Tenho interesse em ${listing.title}, na prévia do Marketplace`
+                        ? `Interesse enviado em ${listing.title}. Toque para retirar o interesse.`
+                        : `Tenho interesse em ${listing.title}: quem anunciou recebe uma mensagem sua`
                     }
                     onClick={() => toggleInterest(listing)}
                     className={`mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full text-base font-extrabold ${
@@ -864,10 +864,10 @@ export function MarketplaceSection({
                   >
                     {interested ? (
                       <>
-                        <Check size={18} strokeWidth={3} aria-hidden /> Interesse enviado na prévia
+                        <Check size={18} strokeWidth={3} aria-hidden /> Interesse enviado
                       </>
                     ) : (
-                      "Tenho interesse na prévia"
+                      "Tenho interesse"
                     )}
                   </button>
                 )}
@@ -967,8 +967,9 @@ export function MarketplaceSection({
       </section>
 
       <p className="px-1 pt-4 text-sm leading-relaxed text-[var(--dim)]">
-        O Marketplace ainda é uma prévia dentro da simulação: regras, taxas
-        e o jeito de pagar e entregar serão definidos até o lançamento.
+        Ao tocar em Tenho interesse, quem anunciou recebe uma mensagem sua
+        e vocês combinam pagamento e entrega direto, pelo Juntos. O Ritmo
+        não cobra nem intermedeia a venda.
       </p>
     </section>
   );

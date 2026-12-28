@@ -5,7 +5,7 @@ import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 
 
 const siteName = 'Ritmo — Foco, Hábitos & Finanças'
-const siteDescription = 'Plataforma completa de produtividade, ciclos de foco estilo Modo Caverna, acompanhamento de hábitos e gestão financeira pessoal equilibrada.'
+const siteDescription = 'Hábitos, tarefas, metas e finanças numa tela simples, com amigos e comunidades. Comece grátis no Modo Simples.'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -36,6 +36,14 @@ export const Route = createRootRoute({
         property: 'og:type',
         content: 'website',
       },
+      { property: 'og:site_name', content: 'Ritmo' },
+      { property: 'og:locale', content: 'pt_BR' },
+      { property: 'og:url', content: 'https://meu-ritmo.netlify.app/' },
+      { property: 'og:image', content: 'https://meu-ritmo.netlify.app/og-ritmo.png' },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
+      { property: 'og:image:alt', content: 'Ritmo: seu dia em ordem, sua turma junto' },
+      { name: 'twitter:image', content: 'https://meu-ritmo.netlify.app/og-ritmo.png' },
       {
         name: 'twitter:card',
         content: 'summary_large_image',

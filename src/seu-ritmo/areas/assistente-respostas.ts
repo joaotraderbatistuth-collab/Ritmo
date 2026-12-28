@@ -351,7 +351,7 @@ export function assistantAnswer(state: SimState, raw: string): AssistantReply | 
   if (/\b(marketplace|anuncios?|comprar|vender)\b/.test(text)) {
     const mine = state.marketplaceListings.filter((item) => item.sellerId === "me");
     return {
-      text: `O Marketplace mora na Praça, ao lado das Comunidades — conversa é no fórum, venda é lá. São ${state.marketplaceListings.length} anúncios na prévia: serviços, produtos e outros entre as pessoas e ofertas de empresas parceiras${mine.length > 0 ? `, incluindo ${mine.length} ${mine.length === 1 ? "anúncio seu" : "anúncios seus"}` : ""}. Dá para anunciar um serviço, um produto ou outra oferta por lá mesmo — cada tipo com sua cor no cartão.`,
+      text: `O Marketplace mora na Praça, ao lado das Comunidades — conversa é no fórum, venda é lá. São ${state.marketplaceListings.length} anúncios: serviços, produtos e outros entre as pessoas e ofertas de empresas parceiras${mine.length > 0 ? `, incluindo ${mine.length} ${mine.length === 1 ? "anúncio seu" : "anúncios seus"}` : ""}. Dá para anunciar um serviço, um produto ou outra oferta por lá mesmo — cada tipo com sua cor no cartão.`,
       structured: true,
       targetTab: "comunidades",
       targetComunidadesPart: "marketplace",

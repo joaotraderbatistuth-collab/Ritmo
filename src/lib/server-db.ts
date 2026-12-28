@@ -1499,7 +1499,7 @@ export async function getAffiliateData(userId: number, userReferralCode: string)
   return {
     stats: {
       referralCode: userReferralCode,
-      referralLink: `/?ref=${userReferralCode}`,
+      referralLink: `/vendas?ref=${userReferralCode}`,
       totalClicks,
       totalReferrals,
       activeSubscriptions,

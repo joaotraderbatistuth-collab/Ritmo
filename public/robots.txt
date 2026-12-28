@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /app
+Disallow: /app-antigo
+Disallow: /checkout
+
+Sitemap: https://meu-ritmo.netlify.app/sitemap.xml

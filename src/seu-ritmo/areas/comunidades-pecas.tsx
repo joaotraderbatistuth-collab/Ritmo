@@ -68,7 +68,7 @@ export function BotoesTrocaPraca({
         <button
           type="button"
           aria-pressed={part === "marketplace"}
-          aria-label={`Marketplace: anunciar serviços, produtos e outros, ${listingsCount} anúncios na prévia. Entrar.${onde}`}
+          aria-label={`Marketplace: anunciar serviços, produtos e outros, ${listingsCount} anúncios. Entrar.${onde}`}
           onClick={() => onSwitch("marketplace")}
           className={`flex min-h-11 items-center justify-center gap-1.5 rounded-full border px-1.5 text-xs font-extrabold ${part === "marketplace" ? "border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold)]" : "border-[var(--gold)]/40 bg-transparent text-[var(--text)]"}`}
         >

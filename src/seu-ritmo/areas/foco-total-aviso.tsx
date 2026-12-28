@@ -169,7 +169,7 @@ export function FocusTotalPrompt({
               Personalização.{" "}
             </>
           )}
-          Nesta simulação, o aplicativo não controla o Não Perturbe, as
+          O aplicativo não controla o Não Perturbe, as
           notificações nem a internet do seu celular — por isso essa parte é
           a lista acima, feita por você. No aplicativo real, isso se liga ao
           aparelho com a sua permissão.

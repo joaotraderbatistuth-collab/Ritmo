@@ -839,7 +839,7 @@ export function Personalizacao({
             {focusTotalMode(state) === "automatico"
               ? "No automático, durante o ciclo os avisos internos do Seu Ritmo — assistente, mensagens, lembrete da Revisão e avisos de pontos — ficam silenciados sozinho e voltam quando o ciclo termina."
               : "No manual, nada é desativado sozinho: nem os avisos internos do Seu Ritmo. Você desliga tudo na mão, do seu jeito."}{" "}
-            Nesta simulação, o aplicativo não controla o Não Perturbe, as
+            O aplicativo não controla o Não Perturbe, as
             notificações nem a internet do celular — essa parte é a lista
             abaixo, feita por você antes de começar. No aplicativo real, isso
             se liga ao aparelho com a sua permissão.

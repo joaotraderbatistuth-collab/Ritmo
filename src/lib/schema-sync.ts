@@ -183,6 +183,11 @@ export const SCHEMA_SYNC_STATEMENTS: string[] = [
     "value" text NOT NULL,
     "updated_at" timestamp DEFAULT now() NOT NULL
   )`,
+  // ---- 28/12/2026: cupons de verdade dos baús do Seu Ritmo (moedas.tsx CHEST_REWARDS).
+  // Criados uma vez; o administrador pode desativar ou mudar o limite pelo painel.
+  `INSERT INTO "coupons" ("code", "discount_percent", "active", "max_uses")
+   VALUES ('PLANTA20', 20, true, 500), ('RITMO15', 15, true, 500), ('CONSTANCIA30', 30, true, 500), ('RITMO50', 50, true, 300)
+   ON CONFLICT ("code") DO NOTHING`,
   // ---- 26/12/2026: por enquanto o ÚNICO administrador é o master (DEFAULT_MASTER_EMAIL).
   // Roda UMA vez (marca em app_settings): rebaixa os outros administradores a usuário comum
   // e limpa convites pendentes. Depois o master cadastra quem quiser pelo painel, e esta
