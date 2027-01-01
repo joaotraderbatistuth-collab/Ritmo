@@ -183,6 +183,13 @@ export const SCHEMA_SYNC_STATEMENTS: string[] = [
     "value" text NOT NULL,
     "updated_at" timestamp DEFAULT now() NOT NULL
   )`,
+  // ---- 01/01/2027: pedido do João — Maurício (sócio) como administrador com a
+  // administração básica (sem dinheiro, notificações ou gestão de administradores,
+  // que são só do principal). Vira administrador ao entrar ou se cadastrar com este
+  // e-mail. ON CONFLICT: se o convite já existir, não mexe.
+  `INSERT INTO "admin_invites" ("email", "permissions", "invited_by")
+   VALUES ('mauturonlegacy@gmail.com', '["overview","finance","users_view","users_manage","coupons","affiliates","exports","moderation","audit","errors"]', 'sistema')
+   ON CONFLICT DO NOTHING`,
   // ---- 28/12/2026: cupons de verdade dos baús do Seu Ritmo (moedas.tsx CHEST_REWARDS).
   // Criados uma vez; o administrador pode desativar ou mudar o limite pelo painel.
   `INSERT INTO "coupons" ("code", "discount_percent", "active", "max_uses")
